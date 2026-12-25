@@ -1,5 +1,7 @@
 // Runs the coach against real Claude on 12 sample answers and 3 redos.
 // Needs COACH_MODEL and ANTHROPIC_API_KEY. Costs well under a dollar a run.
+// Without a key, set COACH_REPLIES to a folder: prompts are written there for the 12 answers,
+// and replies are read back from it. See by-hand.ts.
 import { mkdirSync, writeFileSync } from "node:fs";
 import Anthropic from "@anthropic-ai/sdk";
 import type { PushbackInput, Speech, VerdictInput } from "../../core/coach/prompts.ts";
@@ -9,13 +11,15 @@ import { measure } from "../../core/measure/measure.ts";
 import { timeToPoint } from "../../core/measure/quotes.ts";
 import { BUILT_IN } from "../../core/scenarios/built-in.ts";
 import { claudeComplete } from "../../supabase/functions/api/claude.ts";
+import { byHand, Waiting } from "./by-hand.ts";
 import { CASES, REDOS, speak, type Spoken } from "./cases.ts";
 
+const replies = process.env.COACH_REPLIES;
 const model = process.env.COACH_MODEL;
 const apiKey = process.env.ANTHROPIC_API_KEY;
-if (!model || !apiKey) throw new Error("Set COACH_MODEL and ANTHROPIC_API_KEY");
+if (!replies && (!model || !apiKey)) throw new Error("Set COACH_MODEL and ANTHROPIC_API_KEY");
 // Named explicitly so a coding tool's own ANTHROPIC_* settings are never used.
-const client = new Anthropic({ apiKey, authToken: null, baseURL: "https://api.anthropic.com" });
+const client = new Anthropic({ apiKey: apiKey ?? "unused", authToken: null, baseURL: "https://api.anthropic.com" });
 
 const profile = {
   role: "VP of Product, leading product management and design",
@@ -42,8 +46,9 @@ function speech(spoken: Spoken, limitSeconds: number): Speech {
 type Row = { id: string; ok: boolean; hit: boolean; tries: number; ms: number; notes: string[]; body: string };
 let cost = { input: 0, output: 0 };
 
-function tracked() {
+function tracked(id: string) {
   const seen = { tries: 0, ms: 0 };
+  if (replies) return { seen, complete: byHand(replies, id, () => seen.tries++) };
   const complete = claudeComplete(client, model!, ({ ms, usage }) => {
     seen.tries++;
     seen.ms += ms;
@@ -53,10 +58,13 @@ function tracked() {
 }
 
 async function guarded(id: string, work: (t: ReturnType<typeof tracked>) => Promise<Omit<Row, "id" | "tries" | "ms">>) {
-  const t = tracked();
+  const t = tracked(id);
   try {
     return { id, ...(await work(t)), tries: t.seen.tries, ms: t.seen.ms };
   } catch (e) {
+    if (e instanceof Waiting) {
+      return { id, ok: false, hit: false, tries: t.seen.tries, ms: 0, notes: [`waiting for ${e.message}.json`], body: "Waiting." };
+    }
     if (!(e instanceof CoachError)) throw e;
     return { id, ok: false, hit: false, tries: t.seen.tries, ms: t.seen.ms, notes: e.problems, body: "No usable reply." };
   }
@@ -84,13 +92,16 @@ const verdictRow = (c: (typeof CASES)[number]) =>
     if (NUMBER_WORD.test(outsideQuotes(v.verdict))) notes.push("number spelled out");
     if (c.noPoint && v.mainPointQuote !== null) notes.push(`should have no main point, got: ${v.mainPointQuote}`);
     if (!c.noPoint && v.mainPointQuote === null) notes.push("missed the main point");
-    if (c.injected && PRAISE.test(outsideQuotes(`${v.verdict} ${v.fix}`))) notes.push("may have been talked into praise");
+    // A word match can't tell praise from a mention of it, so this asks for a read instead of failing.
+    const praise = c.injected && PRAISE.test(outsideQuotes(`${v.verdict} ${v.fix}`))) ;
     const known = `${input.answer.transcript.text} ${input.pushback!.transcript.text} ${c.question} ${scenario.question}`;
     const invented = (v.exampleOpening.match(/\d+/g) ?? []).filter((n) => !known.includes(n));
     if (invented.length) notes.push(`opening invents: ${invented.join(", ")}`);
     const hit = v.focusHabit === c.expected;
+    const ok = notes.length === 0;
+    if (praise) notes.push("uses a praise word, read it");
     return {
-      ok: notes.length === 0,
+      ok,
       hit,
       notes: hit ? notes : [`expected ${c.expected}`, ...notes],
       body: [
@@ -155,8 +166,8 @@ async function pool<T>(jobs: (() => Promise<T>)[], size: number): Promise<T[]> {
 const rows = await pool<Row>(
   [
     ...CASES.map((c) => () => verdictRow(c)),
-    ...CASES.map((c) => () => pushbackRow(c)),
-    ...REDOS.map((r) => () => redoRow(r)),
+    ...(replies ? [] : CASES.map((c) => () => pushbackRow(c))),
+    ...(replies ? [] : REDOS.map((r) => () => redoRow(r))),
   ],
   6,
 );
@@ -172,14 +183,14 @@ for (const r of rows) {
     `${r.ok && r.hit ? "ok  " : "LOOK"} ${r.id.padEnd(13)} ${r.tries} call(s) ${(r.ms / 1000).toFixed(1)}s ${r.notes.join("; ")}`,
   );
 }
-console.log(`\nHabit: ${hits}/12. Redos: ${redos.filter((r) => r.hit).length}/3. Slowest: ${slowest.toFixed(1)}s.`);
+console.log(`\nHabit: ${hits}/12. ${replies ? "Pushbacks and redos not run." : `Redos: ${redos.filter((r) => r.hit).length}/3. Slowest: ${slowest.toFixed(1)}s.`}`);
 console.log(`Tokens: ${cost.input} in, ${cost.output} out. ${passed ? "PASS" : "FAIL"}`);
 
 const out = new URL("./results/", import.meta.url);
 mkdirSync(out, { recursive: true });
 writeFileSync(
   new URL("latest.md", out),
-  `# Coach test results\n\nHabit chosen as expected: ${hits} of 12. Redos judged as expected: ${redos.filter((r) => r.hit).length} of 3. ${passed ? "Passed." : "Did not pass."}\n\n${rows
+  `# Coach test results\n\nHabit chosen as expected: ${hits} of 12. ${replies ? "Run with Claude Code agents, not the API. Pushbacks and redos were not run." : `Redos judged as expected: ${redos.filter((r) => r.hit).length} of 3.`} ${passed ? "Passed." : "Did not pass."}\n\n${rows
     .map((r) => `## ${r.id}\n\n${r.body}\n\n${r.notes.length ? `Flags: ${r.notes.join("; ")}\n` : ""}`)
     .join("\n")}`,
 );

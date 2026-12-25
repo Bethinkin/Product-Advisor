@@ -41,7 +41,8 @@ Voice:
 
 const NUMBERS = `Numbers:
 - Never write a number yourself, as digits or as a word. Use a placeholder from the list you are given, exactly as written. The app fills in the value.
-- Digits are allowed only inside an exact quote.
+- Digits are allowed only inside an exact quote, and in the example opening.
+- In the example opening, keep the numbers and dates the speaker gave. They make it land. Never add one they did not say, and use no quotation marks there.
 
 Quotes:
 - Copy the speaker's words exactly, with no trimming inside the quote.
