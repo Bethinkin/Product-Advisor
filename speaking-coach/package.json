@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "scenarios": "node --experimental-strip-types scripts/scenarios.ts"
   },
   "dependencies": {
     "zod": "^4.6.7"

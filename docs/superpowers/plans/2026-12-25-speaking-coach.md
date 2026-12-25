@@ -20,6 +20,7 @@
 - No overall score anywhere (MEA-10).
 - Layout works at 375 points wide with 44-point tap targets (NFR-04) with WCAG 2.1 AA contrast and VoiceOver labels (NFR-05).
 - Model names come from settings, never from code.
+- Never log `CoachError.problems`. It can contain the user's words.
 - Automated tests never call Deepgram or Claude. `npm run eval:coach` is the one exception.
 - Types, formulas, endpoints and error codes come from the technical spec exactly as written.
 
@@ -52,7 +53,7 @@
 | Task | State |
 |---|---|
 | 1 | Test app built in `spike/phone-test`. Waiting for a run on the phone. |
-| 3, 7A, 11A | Can be built before the phone test, with no accounts |
+| 3, 7A, 11A | Built and tested. The coach has not yet been run against Claude; Task 8 does that. |
 | All others | Wait for the phone test |
 
 ---
@@ -116,7 +117,7 @@
   - `timeToPoint(quote: string | null, words: Word[]): number | null`
   - `DEFAULT_HEDGES: string[]`
 
-- [ ] **Step 1: Write failing tests.** Helper `w(text, startMs, endMs, confidence = 0.99): Word`.
+- [x] **Step 1: Write failing tests.** Helper `w(text, startMs, endMs, confidence = 0.99): Word`.
 
 ```ts
 // quotes
@@ -146,10 +147,10 @@ expect(m.wordsPerMinute).toBeCloseTo(114);
 // volume: -20 dB falling to -30 dB in the last two words gives 10; 5-word sentences or a null envelope give null
 ```
 
-- [ ] **Step 2: Run** `npx vitest run tests/core/measure`. Expected: FAIL.
-- [ ] **Step 3: Implement** using the measurement rules table in the technical spec.
-- [ ] **Step 4: Run** again. Expected: PASS.
-- [ ] **Step 5: Commit** `feat: add speech measurements`
+- [x] **Step 2: Run** `npx vitest run tests/core/measure`. Expected: FAIL.
+- [x] **Step 3: Implement** using the measurement rules table in the technical spec.
+- [x] **Step 4: Run** again. Expected: PASS.
+- [x] **Step 5: Commit** `feat: add speech measurements`
 
 ---
 
@@ -247,15 +248,15 @@ expect(m.wordsPerMinute).toBeCloseTo(114);
 - Consumes: `locateQuote`, `timeToPoint`, `Measurements`
 - Produces:
   - Zod schemas `PushbackSchema`, `VerdictSchema`, `RedoAssessmentSchema`, matching the contract
-  - `type CoachContext = { answer: Transcript; pushback?: Transcript; redo?: Transcript; frozen: boolean; activeFocus: ActiveFocus | null; values: Record<string, string | null> }`
-  - `checkPushback(p): string[]`, `checkVerdict(v, ctx: CoachContext): string[]`, `checkRedo(r, ctx: CoachContext): string[]`, each returning broken-rule messages
+  - `VerdictInput`, `RedoInput`, `PushbackInput`: profile, scenario, speech and history for one call
+  - `checkPushback(p): string[]`, `checkVerdict(v, input: VerdictInput): string[]`, `checkRedo(r, input: RedoInput): string[]`, each returning broken-rule messages
   - `placeholderValues(answer: Measurements, pushback?: Measurements): Record<string, string | null>`
   - `render(text: string, values: Record<string, string | null>): string`
   - `type ActiveFocus = { habit: Habit; repsLeft: number }`; `currentFocus(history: { focusHabit: Habit }[]): ActiveFocus | null` (newest first)
   - `type Complete = (prompt: { system: string; user: string }, schema: ZodType) => Promise<unknown>`, which makes the Claude call and is passed in
   - `runPushback(input, complete): Promise<Pushback>`, `runVerdict(input, complete): Promise<VerdictResult>`, `runRedo(input, complete): Promise<RedoResult>`. Each throws `CoachError` after a failed retry.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```ts
 // focus
@@ -274,10 +275,10 @@ expect(render("Your point came at {{timeToPoint}}.", { timeToPoint: "0:41" })).t
   - `retries once naming the broken rule, then throws CoachError listing the broken rules`
   - `transcript appears only inside data tags`, including a transcript that contains a closing tag
   - `profile role and topics appear in the prompt`
-- [ ] **Step 2: Run** `npm test`. Expected: FAIL.
-- [ ] **Step 3: Implement.** Results hold the rendered text and the calculated `timeToPointMs`.
-- [ ] **Step 4: Run** again. Expected: PASS.
-- [ ] **Step 5: Commit** `feat: add coach rules`
+- [x] **Step 2: Run** `npm test`. Expected: FAIL.
+- [x] **Step 3: Implement.** Results hold the rendered text and the calculated `timeToPointMs`.
+- [x] **Step 4: Run** again. Expected: PASS.
+- [x] **Step 5: Commit** `feat: add coach rules`
 
 ---
 
@@ -374,15 +375,16 @@ expect(render("Your point came at {{timeToPoint}}.", { timeToPoint: "0:41" })).t
 **Interfaces:**
 - Produces: `BUILT_IN: Scenario[]`; `pickScenario(all: Scenario[], focus: Habit | null, recentIds: string[], excludeId?: string): Scenario`, where `recentIds` is newest first
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
   - `40 scenarios, 10 per habit, unique ids and questions, limits of 30, 60, 90 or 120, each with a listener`
   - `every question is 10 to 300 characters`
   - `pick matches the focus and skips the last 10`; `when all are recent, returns the least recent`; `excludeId is never returned`; `no focus considers every habit`
   - `scenarios.md matches the code`
-- [ ] **Step 2: Run** `npx vitest run tests/core/scenarios.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement.** Write scenarios for a VP of Product facing a CEO, CFO, engineering lead, legal, sales, board member, peer or direct report. Use no employer names.
-- [ ] **Step 4: Run** again. Expected: PASS. User reviews all 40.
-- [ ] **Step 5: Commit** `feat: add practice scenarios`
+- [x] **Step 2: Run** `npx vitest run tests/core/scenarios.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement.** Write scenarios for a VP of Product facing a CEO, CFO, engineering lead, legal, sales, board member, peer or direct report. Use no employer names.
+- [x] **Step 4: Run** again. Expected: PASS. 
+- [x] **Step 5: Commit** `feat: add practice scenarios`
+- [ ] **Step 6: User reviews all 40** in `docs/speaking-coach/scenarios.md`.
 
 ---
 

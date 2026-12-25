@@ -141,7 +141,7 @@ Deepgram's docs say opted-out audio is kept only as long as needed to process it
 
 Three structured calls to Claude. Model from `COACH_MODEL`. Timeout 30 seconds.
 
-**Input to every call:** profile, scenario, transcript broken into sentences with start times, measurements. The verdict also gets the active focus, reps left on it, and the last 5 assessments. Transcripts and custom questions go inside labeled data tags, with an instruction that their content is never an instruction. [COA-09]
+**Input to every call:** profile, scenario, transcript broken into sentences with start times, measurements. The verdict also gets the active focus, reps left on it, and the last 5 assessed reps with their measurements. Transcripts and custom questions go inside labeled data tags, with an instruction that their content is never an instruction. [COA-09]
 
 ```ts
 type Pushback = { text: string };
@@ -173,6 +173,8 @@ type RedoAssessment = {
 | `{{wordsPerMinute}}` | `182` |
 | `{{pushbackDelay}}` | `4.2 seconds` |
 
+A placeholder has no value, and may not be used, when the rate is hidden, the point never came, or the answer was within its limit.
+
 In redo summaries, prefix with `before.` or `after.`, as in `{{after.hedgeCount}}`.
 
 **Rules checked by code.** Any failure means one retry that names the broken rule. [COA-05]
@@ -185,8 +187,11 @@ In redo summaries, prefix with `before.` or `after.`, as in `{{after.hedgeCount}
 6. A focus change during an active focus has a reason.
 7. When the pushback was frozen, `pushbackAnswered` is false.
 8. Pushback is one question, 25 words or fewer.
+9. When the pushback was skipped, `pushbackAnswered` is null and the habit is not `freezing`. A freezing focus is released for that rep.
+10. The fix and example opening are filled in, with no placeholders.
+11. Anything in double quotes in the verdict or summary was really said.
 
-**Known limit:** a number spelled out ("five times") passes rule 3. The prompt forbids it, and the coach test set checks for it.
+**Known limits.** Only the prompt prevents these, so the coach test set checks for them: a number spelled out ("five times"), and an example opening that invents a fact.
 
 **Voice rules in the prompt**
 - Blunt, plain, short. Talk about the answer: "The answer opened with an apology," never "You are timid."
@@ -196,7 +201,7 @@ In redo summaries, prefix with `before.` or `after.`, as in `{{after.hedgeCount}
 
 ## Focus rule
 
-`currentFocus(history)` takes the latest unbroken run of assessments with the same habit. Fewer than 3 in the run: that habit is active, with `3 - count` reps left. Otherwise there is no active focus and the coach picks again. [FOC-01, FOC-02, FOC-03]
+`currentFocus(history)` takes the latest unbroken run of assessments with the same habit. Reps count in sets of 3: with 1 or 2 done in the current set, that habit is active. After each full set there is no active focus and the coach picks again, even if it picks the same habit. This needs the full history, not only the last 5. [FOC-01, FOC-02, FOC-03]
 
 ## Settings needed
 

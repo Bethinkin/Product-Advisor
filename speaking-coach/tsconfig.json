@@ -12,5 +12,5 @@
     "allowImportingTsExtensions": true,
     "skipLibCheck": true
   },
-  "include": ["core", "tests"]
+  "include": ["core", "scripts", "tests"]
 }
