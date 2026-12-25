@@ -1,6 +1,6 @@
 # Speaking Coach: design
 
-Working title. Status: awaiting approval.
+Working title. Status: approved 2026-12-25. Where this and `docs/speaking-coach/requirements.md` differ, the requirements win.
 
 ## Why
 
