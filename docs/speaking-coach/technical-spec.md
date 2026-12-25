@@ -1,18 +1,20 @@
 # Speaking Coach: technical spec
 
-Version 1.0, 2026-12-25. Implements [requirements.md](requirements.md). IDs in brackets refer to it.
+Version 1.1, 2026-12-25, for Expo. Implements [requirements.md](requirements.md). IDs in brackets refer to it.
 
 ## System
 
 ```
-Phone browser ── audio ──> Supabase Storage (private)
-      │                          │
-      └── JSON ──> Next.js on Vercel ──> Deepgram (transcript)
-                         │     └───────> Claude (pushback, verdict, comparison)
+iPhone app (Expo) ── audio ──> Supabase Storage (private)
+      │                              │
+      └── JSON ──> Supabase Edge Function "api" ──> Deepgram (transcript)
+                         │     └──────────────────> Claude (pushback, verdict, comparison)
                          └──> Supabase Postgres
 ```
 
-The server downloads audio from storage and sends the bytes to Deepgram. No public audio link is created.
+The server downloads audio from storage and sends the bytes to Deepgram. No public audio link is created. Service keys are stored as Edge Function secrets and never ship in the app.
+
+**Shared code.** `core/` holds plain TypeScript with no phone, network or database code. The app and the Edge Function both use it. Its imports include the `.ts` extension, because Edge Functions run on Deno.
 
 ## Data
 
@@ -68,7 +70,7 @@ type Measurements = {
 | Unclear words | Confidence under 0.6, not a filler, in order, no repeats | MEA-08 |
 | Volume drop | For each sentence of 6 or more words: median loudness of its first two-thirds minus median loudness of its last two words. Report the average across sentences. Null when no sentence qualifies. | MEA-07 |
 
-**Loudness:** the phone decodes its own recording and sends one decibel value per 100 ms. The server uses the values, never the browser's conclusions. If decoding fails, send null.
+**Loudness:** the recorder reports a decibel level while recording. The app samples it every 100 ms and sends the list. If no levels were reported, send null.
 
 **Default hedge list:** I think, I feel like, I guess, maybe, probably, sort of, kind of, just, a little bit, hopefully, if that makes sense, does that make sense, I could be wrong, I'm not sure but, I was wondering.
 
@@ -99,6 +101,8 @@ Lower is better for all four. Missing values leave a gap in the line. A frozen p
 | Otherwise | `done` |
 
 ## Endpoints
+
+Paths are relative to the Edge Function. The app sends the Supabase session token with every call.
 
 All require a session except the purge job. All return `{ error: { code, message } }` on failure. Repeating a completed call returns the stored result.
 
@@ -198,9 +202,9 @@ In redo summaries, prefix with `before.` or `after.`, as in `{{after.hedgeCount}
 
 | Variable | Used for |
 |---|---|
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser sign-in and upload |
+| `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Sign-in and upload from the app. Safe to ship; row-level security protects the data. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Purge and delete, server only |
 | `ALLOWED_EMAIL` | Single-user check |
 | `DEEPGRAM_API_KEY`, `DEEPGRAM_MODEL` | Transcription |
 | `ANTHROPIC_API_KEY`, `COACH_MODEL` | Coach |
-| `CRON_SECRET` | Purge job |
+| `CRON_SECRET` | Purge job, called daily by the database scheduler |

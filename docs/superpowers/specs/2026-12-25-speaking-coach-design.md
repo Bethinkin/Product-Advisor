@@ -1,6 +1,6 @@
 # Speaking Coach: design
 
-Working title. Status: approved 2026-12-25. Where this and `docs/speaking-coach/requirements.md` differ, the requirements win.
+Working title. Status: approved 2026-12-25. Where this and `docs/speaking-coach/requirements.md` differ, the requirements win. Revised the same day: the app is built with Expo for iPhone, not as a web app. The "How it's built" section and build step 1 below describe the original web version and are superseded by the technical spec and plan.
 
 ## Why
 

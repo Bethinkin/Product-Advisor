@@ -1,6 +1,6 @@
 # Speaking Coach: requirements
 
-Version 1.0, 2026-12-25. Covers phase A only.
+Version 1.1, 2026-12-25. Covers phase A, built as an iPhone app with Expo. Version 1.0 described a web app; see "Changes in version 1.1."
 
 ## How to read this
 
@@ -16,7 +16,7 @@ Requirements use EARS (Easy Approach to Requirements Syntax). "The app" means th
 | C | Complex | While [state], when [trigger], the app shall ... |
 
 **Priority:** M = must ship. S = should ship, can follow within two weeks.
-**Verify by:** Unit, Integration, E2E (automated browser), Coach set (the 12-answer test set), Phone (manual on the user's phone), Review (inspection).
+**Verify by:** Unit, Integration, Screen (automated test of the app screen), Coach set (the 12-answer test set), Phone (manual on the user's phone), Review (inspection).
 
 **Terms**
 - **Rep:** one scenario, from first answer through redo.
@@ -31,26 +31,25 @@ Requirements use EARS (Easy Approach to Requirements Syntax). "The app" means th
 |---|---|---|---|---|
 | SCN-01 | U | The app shall include 40 built-in scenarios, 10 for each habit, each with a listener, a question and a time limit. | M | Unit |
 | SCN-02 | E | When the user opens Today, the app shall show one scenario matched to the current focus and not used in the last 10 reps. | M | Integration |
-| SCN-03 | E | When the user swaps the scenario, the app shall show a different one. | M | E2E |
+| SCN-03 | E | When the user swaps the scenario, the app shall show a different one. | M | Screen |
 | SCN-04 | E | When the user writes their own scenario, the app shall accept a question of 10 to 300 characters and a limit of 30, 60, 90 or 120 seconds. | M | Integration |
 | SCN-05 | U | The app shall contain no employer names or confidential details in built-in scenarios. | M | Review |
-| SCN-06 | X | If a rep is unfinished when the user opens Today, then the app shall offer to resume it at the next incomplete step or abandon it. | S | E2E |
+| SCN-06 | X | If a rep is unfinished when the user opens Today, then the app shall offer to resume it at the next incomplete step or abandon it. | S | Screen |
 
 ## Recording
 
 | ID | EARS | Requirement | Priority | Verify by |
 |---|---|---|---|---|
-| REC-01 | E | When the user taps Record, the app shall start recording and show elapsed time against the limit. | M | E2E, Phone |
-| REC-02 | E | When the user taps Stop, the app shall stop recording and save the turn. | M | E2E, Phone |
+| REC-01 | E | When the user taps Record, the app shall start recording and show elapsed time against the limit. | M | Screen, Phone |
+| REC-02 | E | When the user taps Stop, the app shall stop recording and save the turn. | M | Screen, Phone |
 | REC-03 | C | While recording, when elapsed time reaches 30 seconds past the limit, the app shall stop recording and save the turn. | M | Unit |
-| REC-04 | S | While recording, the app shall ask the phone to keep its screen on. | M | Phone |
+| REC-04 | S | While recording, the app shall keep the phone's screen on. | M | Phone |
 | REC-05 | X | If recording is interrupted by a call, a screen lock or switching apps, then the app shall keep the captured audio and let the user use it or record again. | M | Unit, Phone |
-| REC-06 | X | If microphone access is denied, then the app shall explain how to enable it and offer to try again. | M | E2E |
+| REC-06 | X | If microphone access is denied, then the app shall explain how to enable it and offer to try again. | M | Screen |
 | REC-07 | X | If an answer or redo is shorter than 5 seconds or contains no words, then the app shall say so and offer to record again without critiquing it. | M | Integration |
-| REC-08 | X | If an upload fails, then the app shall keep the recording on the phone and offer to retry, including after the app is closed and reopened. | M | E2E |
-| REC-09 | U | The app shall record in a format the phone supports, detected when recording starts. | M | Unit, Phone |
-| REC-10 | U | The app shall ask the phone to turn off automatic gain control for recordings. | S | Unit |
-| REC-11 | S | While the recording screen is open, the app shall show a reminder to leave out confidential details. | M | E2E |
+| REC-08 | X | If an upload fails, then the app shall keep the recording on the phone and offer to retry, including after the app is closed and reopened. | M | Screen |
+| REC-09 | U | The app shall record AAC audio in an .m4a file. | M | Phone |
+| REC-11 | S | While the recording screen is open, the app shall show a reminder to leave out confidential details. | M | Screen |
 
 ## Transcription and measurement
 
@@ -72,12 +71,12 @@ Requirements use EARS (Easy Approach to Requirements Syntax). "The app" means th
 | ID | EARS | Requirement | Priority | Verify by |
 |---|---|---|---|---|
 | PSH-01 | E | When the first answer is processed, the app shall write one hostile follow-up question of 25 words or fewer that responds to something the user said. | M | Coach set |
-| PSH-02 | E | When the user taps to face the pushback, the app shall reveal the question, count down 3 seconds and start recording. | M | E2E, Phone |
-| PSH-03 | U | The app shall not offer to re-record a completed pushback answer. | M | E2E |
+| PSH-02 | E | When the user taps to face the pushback, the app shall reveal the question, count down 3 seconds and start recording. | M | Screen, Phone |
+| PSH-03 | U | The app shall not offer to re-record a completed pushback answer. | M | Screen |
 | PSH-04 | X | If a pushback recording contains no words, then the app shall ask whether the user froze or the recording failed. | M | Integration |
 | PSH-05 | E | When the user says they froze, the app shall count the turn as unanswered and use it in the verdict. | M | Integration |
 | PSH-06 | E | When the user says the recording failed, the app shall let them record that turn again. | M | Integration |
-| PSH-07 | E | When the user skips the pushback, the app shall give a verdict on the first answer alone. | M | E2E |
+| PSH-07 | E | When the user skips the pushback, the app shall give a verdict on the first answer alone. | M | Screen |
 
 ## Verdict and fix
 
@@ -107,34 +106,36 @@ Requirements use EARS (Easy Approach to Requirements Syntax). "The app" means th
 
 | ID | EARS | Requirement | Priority | Verify by |
 |---|---|---|---|---|
-| RED-01 | E | When a verdict is shown, the app shall offer to record the original answer again. | M | E2E |
-| RED-02 | E | When a redo is processed, the app shall show both attempts side by side with measurements, transcripts and playback. | M | E2E |
+| RED-01 | E | When a verdict is shown, the app shall offer to record the original answer again. | M | Screen |
+| RED-02 | E | When a redo is processed, the app shall show both attempts side by side with measurements, transcripts and playback. | M | Screen |
 | RED-03 | E | When a redo is processed, the app shall say whether the fix landed and cite evidence. | M | Unit, Coach set |
 
 ## Progress
 
 | ID | EARS | Requirement | Priority | Verify by |
 |---|---|---|---|---|
-| PRO-01 | S | While the user has at least 5 assessed reps, the app shall show one trend line per habit. | M | Unit, E2E |
-| PRO-02 | S | While the user has fewer than 5 assessed reps, the app shall show how many remain before trends appear. | M | E2E |
+| PRO-01 | S | While the user has at least 5 assessed reps, the app shall show one trend line per habit. | M | Unit, Screen |
+| PRO-02 | S | While the user has fewer than 5 assessed reps, the app shall show how many remain before trends appear. | M | Screen |
 | PRO-03 | U | The app shall build trends from first attempts and pushbacks only, never redos. | M | Unit |
 | PRO-04 | U | The app shall compare trends with the average of the first 5 assessed reps. | M | Unit |
 | PRO-05 | U | The app shall show assessed reps completed this week against a target of 4. | S | Unit |
-| PRO-06 | E | When the user opens a past rep, the app shall show its transcripts, measurements, verdict and any audio still stored. | M | E2E |
+| PRO-06 | E | When the user opens a past rep, the app shall show its transcripts, measurements, verdict and any audio still stored. | M | Screen |
 
 ## Settings, privacy and security
 
 | ID | EARS | Requirement | Priority | Verify by |
 |---|---|---|---|---|
 | SEC-01 | U | The app shall allow only one configured email address to sign in. | M | Integration |
-| SEC-02 | E | When the user signs in, the app shall use a code typed into the app rather than an email link. | M | E2E, Phone |
+| SEC-02 | E | When the user signs in, the app shall use a code typed into the app rather than an email link. | M | Screen, Phone |
+| SEC-06 | U | The app shall store the sign-in session in the iPhone's secure storage. | M | Unit |
 | SEC-03 | X | If a request has no valid session, then the app shall refuse it and return no data. | M | Integration |
 | SEC-04 | U | The app shall keep service keys on the server. | M | Review |
 | SEC-05 | U | The app shall keep recordings in private storage and play them through links that expire within 10 minutes. | M | Integration |
-| PRV-01 | X | If the user has not accepted the notice naming Deepgram and Anthropic, then the app shall show it before allowing a recording. | M | E2E |
+| PRV-01 | X | If the user has not accepted the notice naming Deepgram and Anthropic, then the app shall show it before allowing a recording. | M | Screen |
 | PRV-02 | U | The app shall opt out of Deepgram's model training on every request. | M | Unit |
 | PRV-03 | E | When a recording is 30 days old, the app shall delete its audio within 24 hours and keep its transcript and measurements. | M | Integration |
 | PRV-04 | E | When the user confirms Delete everything, the app shall delete all recordings, transcripts, assessments and profile data, including recordings waiting on the phone. | M | Integration |
+| PRV-06 | E | When a recording has been processed, the app shall delete the copy on the phone. | M | Unit |
 | PRV-05 | U | The app shall keep transcripts and audio out of server logs. | M | Review |
 | SET-01 | E | When the user saves their role, audiences or topics, the app shall use them in later coaching. | M | Integration |
 | SET-02 | E | When the user edits the hedge list, the app shall apply it to later reps and leave past measurements unchanged. | S | Integration |
@@ -145,10 +146,10 @@ Requirements use EARS (Easy Approach to Requirements Syntax). "The app" means th
 |---|---|---|---|---|
 | NFR-01 | E | When a 60-second answer finishes uploading, the app shall have the pushback ready within 10 seconds in 9 of 10 tries. | M | Phone |
 | NFR-02 | E | When the user finishes the pushback, the app shall show the verdict within 20 seconds in 9 of 10 tries. | M | Phone |
-| NFR-03 | S | While processing, the app shall show which step is running. | M | E2E |
-| NFR-04 | U | The app shall work one-handed at 375 pixels wide, with tap targets of at least 44 pixels. | M | E2E, Phone |
-| NFR-05 | U | The app shall meet WCAG 2.1 AA for contrast, labels and screen reader status messages. | S | E2E, Review |
-| NFR-06 | X | If home-screen recording fails the phone test, then the app shall run as a normal browser page with no install prompt. | M | Phone |
+| NFR-03 | S | While processing, the app shall show which step is running. | M | Screen |
+| NFR-04 | U | The app shall work one-handed at 375 points wide, with tap targets of at least 44 points. | M | Screen, Phone |
+| NFR-05 | U | The app shall meet WCAG 2.1 AA for contrast and give every control and status message a VoiceOver label. | S | Screen, Review |
+| NFR-07 | U | The app shall use only modules included in Expo Go until the user chooses to install it. | M | Review |
 
 ## Success measures
 
@@ -170,6 +171,8 @@ The 30% targets are starting guesses. Reset them once the first 5 reps show the 
 | OPN-01 | Answered: iPhone 17 Pro Max, iOS 27.4. All Phone checks run on this device. | User | Done |
 | OPN-02 | Does the opt-out change the Deepgram rate? Community posts say it does. | User, from their account | Task 1 |
 | OPN-03 | Which Deepgram model keeps fillers? Published pages conflict. | Task 1 result | Task 4 |
+| OPN-06 | Which SDK does the App Store version of Expo Go support? The test app uses 58. | Task 1 result | Task 2 |
+| OPN-07 | How will the app stay on the phone? Free: install with Xcode and repeat about every 7 days. Paid: Apple's developer program. | User | After Task 9 |
 | OPN-04 | Free or paid Supabase plan? Free projects can pause after about a week of low use. | User | Task 2 |
 
 ## Changes from the approved design
@@ -179,8 +182,22 @@ The 30% targets are starting guesses. Reset them once the first 5 reps show the 
 | A silent pushback triggers a question (PSH-04) instead of being discarded. | Silence is what freezing looks like. Discarding it would hide the problem. |
 | Short pushback answers are accepted (REC-07 covers only answer and redo). | "March 14" can be the best possible reply. |
 | Pushback starts on a tap (PSH-02), then counts down by itself. | Avoids starting to record while the user is looking away. |
-| Sign-in uses a code (SEC-02). | On iPhone, email links open in the browser, not the home-screen app. |
+| Sign-in uses a code (SEC-02). | A typed code needs no link handling, which Expo Go makes awkward. |
 | Per-minute rates are hidden for short speech (MEA-06). | One "um" in four seconds would read as 15 a minute. |
+
+## Changes in version 1.1
+
+| ID | Change | Reason |
+|---|---|---|
+| REC-09 | Fixed format instead of detecting one | Expo records .m4a on every iPhone |
+| REC-10 | Withdrawn | Expo's recorder has no gain control setting. MEA-07 stays experimental. |
+| NFR-06 | Withdrawn | It covered home-screen web apps, which no longer apply |
+| NFR-07 | Added | Keeps testing free until the app has proved useful |
+| SEC-06 | Added | A native app has secure storage, so use it |
+| PRV-06 | Added | Files on a phone stay until something deletes them |
+| NFR-04, NFR-05 | Reworded for iPhone | Points and VoiceOver replace pixels and web wording |
+
+Withdrawn IDs are never reused.
 
 ## Traceability
 
@@ -188,22 +205,21 @@ Which build-plan task delivers each requirement.
 
 | Requirement | Tasks |
 |---|---|
-| SCN-01 | 11 |
-| SCN-02 | 11 |
-| SCN-03 | 11 |
-| SCN-04 | 6, 11 |
-| SCN-05 | 11 |
-| SCN-06 | 11 |
+| SCN-01 | 11A |
+| SCN-02 | 11A, 11B |
+| SCN-03 | 11A, 11B |
+| SCN-04 | 6, 11B |
+| SCN-05 | 11A |
+| SCN-06 | 11B |
 | REC-01 | 5 |
 | REC-02 | 5 |
 | REC-03 | 5 |
 | REC-04 | 5 |
-| REC-05 | 5 |
+| REC-05 | 1, 5 |
 | REC-06 | 5 |
 | REC-07 | 6 |
 | REC-08 | 6, 9 |
 | REC-09 | 1, 5 |
-| REC-10 | 5 |
 | REC-11 | 9 |
 | MEA-01 | 4 |
 | MEA-02 | 1, 4 |
@@ -215,38 +231,39 @@ Which build-plan task delivers each requirement.
 | MEA-08 | 3 |
 | MEA-09 | 4, 6 |
 | MEA-10 | 9, 14 |
-| PSH-01 | 7, 8 |
+| PSH-01 | 7A, 8 |
 | PSH-02 | 10 |
 | PSH-03 | 6, 10 |
 | PSH-04 | 6, 10 |
-| PSH-05 | 6, 10 |
+| PSH-05 | 6, 7A, 10 |
 | PSH-06 | 6, 10 |
 | PSH-07 | 9 |
-| COA-01 | 7 |
-| COA-02 | 7 |
-| COA-03 | 7 |
-| COA-04 | 7 |
-| COA-05 | 7 |
-| COA-06 | 7, 9 |
+| COA-01 | 7A |
+| COA-02 | 7A |
+| COA-03 | 7A |
+| COA-04 | 7A |
+| COA-05 | 7A, 7B |
+| COA-06 | 7A, 7B, 9 |
 | COA-07 | 8 |
 | COA-08 | 8 |
-| COA-09 | 7, 8 |
+| COA-09 | 7A, 8 |
 | COA-10 | 8 |
 | COA-11 | 8 |
-| FOC-01 | 7 |
-| FOC-02 | 7 |
-| FOC-03 | 7 |
+| FOC-01 | 7A |
+| FOC-02 | 7A |
+| FOC-03 | 7A |
 | RED-01 | 10 |
 | RED-02 | 10 |
-| RED-03 | 7, 8, 10 |
+| RED-03 | 7A, 8, 10 |
 | PRO-01 | 12 |
 | PRO-02 | 12 |
 | PRO-03 | 12 |
 | PRO-04 | 12 |
-| PRO-05 | 11 |
+| PRO-05 | 11B |
 | PRO-06 | 12 |
 | SEC-01 | 2 |
 | SEC-02 | 2 |
+| SEC-06 | 2 |
 | SEC-03 | 2, 6 |
 | SEC-04 | 2, 14 |
 | SEC-05 | 6 |
@@ -254,12 +271,13 @@ Which build-plan task delivers each requirement.
 | PRV-02 | 4 |
 | PRV-03 | 13 |
 | PRV-04 | 13 |
+| PRV-06 | 5 |
 | PRV-05 | 13, 14 |
-| SET-01 | 7, 13 |
+| SET-01 | 7A, 7B, 13 |
 | SET-02 | 13 |
 | NFR-01 | 14 |
 | NFR-02 | 14 |
 | NFR-03 | 9 |
 | NFR-04 | 9, 14 |
 | NFR-05 | 9, 14 |
-| NFR-06 | 1, 14 |
+| NFR-07 | 1, 2 |

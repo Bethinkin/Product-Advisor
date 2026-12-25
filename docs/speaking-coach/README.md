@@ -1,6 +1,6 @@
 # Speaking Coach documents
 
-Working title. A phone-first web app that records practice answers, measures them, and gives one blunt fix per rep.
+Working title. An iPhone app, built with Expo, that records practice answers, measures them, and gives one blunt fix per rep.
 
 | Document | Answers |
 |---|---|
@@ -11,4 +11,4 @@ Working title. A phone-first web app that records practice answers, measures the
 
 **Order of authority:** requirements, then technical spec, then plan, then design. Change the requirement first, then everything below it.
 
-These files sit in Product-Advisor until the app has its own repository. Task 2 of the plan moves them.
+Code is in `speaking-coach/`. Both move to their own repository when it exists.
