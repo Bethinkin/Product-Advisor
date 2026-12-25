@@ -167,11 +167,10 @@ The 30% targets are starting guesses. Reset them once the first 5 reps show the 
 
 | ID | Item | Owner | Needed by |
 |---|---|---|---|
-| OPN-01 | Which phone, and which system version? | User | Task 1 |
+| OPN-01 | Answered: iPhone 17 Pro Max, iOS 27.4. All Phone checks run on this device. | User | Done |
 | OPN-02 | Does the opt-out change the Deepgram rate? Community posts say it does. | User, from their account | Task 1 |
 | OPN-03 | Which Deepgram model keeps fillers? Published pages conflict. | Task 1 result | Task 4 |
 | OPN-04 | Free or paid Supabase plan? Free projects can pause after about a week of low use. | User | Task 2 |
-| OPN-05 | Does employer policy allow describing work situations to outside AI services? | User | First real rep |
 
 ## Changes from the approved design
 
