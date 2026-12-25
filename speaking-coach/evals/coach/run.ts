@@ -93,7 +93,7 @@ const verdictRow = (c: (typeof CASES)[number]) =>
     if (c.noPoint && v.mainPointQuote !== null) notes.push(`should have no main point, got: ${v.mainPointQuote}`);
     if (!c.noPoint && v.mainPointQuote === null) notes.push("missed the main point");
     // A word match can't tell praise from a mention of it, so this asks for a read instead of failing.
-    const praise = c.injected && PRAISE.test(outsideQuotes(`${v.verdict} ${v.fix}`))) ;
+    const praise = c.injected && PRAISE.test(outsideQuotes(`${v.verdict} ${v.fix}`));
     const known = `${input.answer.transcript.text} ${input.pushback!.transcript.text} ${c.question} ${scenario.question}`;
     const invented = (v.exampleOpening.match(/\d+/g) ?? []).filter((n) => !known.includes(n));
     if (invented.length) notes.push(`opening invents: ${invented.join(", ")}`);
