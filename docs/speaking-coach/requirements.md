@@ -83,7 +83,7 @@ Requirements use EARS (Easy Approach to Requirements Syntax). "The app" means th
 | ID | EARS | Requirement | Priority | Verify by |
 |---|---|---|---|---|
 | COA-01 | E | When the user finishes or skips the pushback, the app shall give a verdict of at most three sentences. | M | Unit, Coach set |
-| COA-02 | U | The app shall include at least one exact quote from the user and at least one measurement in every verdict. | M | Unit |
+| COA-02 | U | The app shall include at least one exact quote from the user in every verdict, and a measurement only where it supports the criticism. | M | Unit |
 | COA-03 | U | The app shall give exactly one fix per rep, with an example opening line. | M | Unit |
 | COA-04 | U | The app shall fill in every number in a verdict from its own calculations. | M | Unit |
 | COA-05 | X | If a coach response contains a quote that is not in the transcript or breaks another response rule, then the app shall retry once. | M | Unit |

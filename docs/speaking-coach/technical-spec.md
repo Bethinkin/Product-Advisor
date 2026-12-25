@@ -180,7 +180,7 @@ In redo summaries, prefix with `before.` or `after.`, as in `{{after.hedgeCount}
 **Rules checked by code.** Any failure means one retry that names the broken rule. [COA-05]
 
 1. Every quote matches consecutive normalized words in the right transcript.
-2. The verdict contains at least one placeholder and one evidence quote, in quotation marks.
+2. The verdict contains at least one evidence quote, in quotation marks. Placeholders are optional.
 3. No digits appear outside placeholders and quotes.
 4. Every placeholder is known and has a value.
 5. The verdict has at most 3 sentences and the redo summary at most 2.

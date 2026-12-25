@@ -15,7 +15,6 @@ describe("verdict", () => {
     ["a main point taken from the pushback", { mainPointQuote: "you can trust it" }],
     ["evidence never said", { evidenceQuotes: ["a lot of things going on", "we were careless"] }],
     ["an invented quote inside the verdict", { verdict: 'Late at {{timeToPoint}}. You said "a lot of things going on" and "we were careless".' }],
-    ["no measurement", { verdict: 'The answer opened with "a lot of things going on" instead.' }],
     ["no quote in the verdict", { verdict: "The date arrived at {{timeToPoint}}." }],
     ["no evidence quotes", { evidenceQuotes: [] }],
     ["four evidence quotes", { evidenceQuotes: ["a lot of things going on", "testing", "legal", "maybe"] }],
@@ -29,6 +28,10 @@ describe("verdict", () => {
     ["no judgment on a pushback that was answered", { pushbackAnswered: null }],
   ])("rejects %s", (_, over) => {
     expect(problems(over)).toHaveLength(1);
+  });
+
+  test("allows a verdict with no measurement", () => {
+    expect(problems({ verdict: 'The answer opened with "a lot of things going on" instead.' })).toEqual([]);
   });
 
   test("allows digits inside a real quote", () => {

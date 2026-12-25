@@ -28,7 +28,6 @@ export function checkVerdict(v: Verdict, input: VerdictInput): string[] {
   ];
 
   if (v.evidenceQuotes.length < 1 || v.evidenceQuotes.length > 3) problems.push("Give 1 to 3 evidence quotes.");
-  if (placeholders(v.verdict).length === 0) problems.push("The verdict needs at least one placeholder.");
   if (quoted(v.verdict).length === 0) problems.push("The verdict needs at least one exact quote in double quotes.");
   if (!v.fix.trim()) problems.push("The fix is blank.");
   if (!v.exampleOpening.trim()) problems.push("The example opening is blank.");

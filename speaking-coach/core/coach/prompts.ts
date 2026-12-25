@@ -80,7 +80,7 @@ Choose the habit that most hurt the listener's trust, not the one with the most 
 
 The main point is the sentence that answers the question asked. If no sentence does, mainPointQuote is null and the verdict says the point never arrived.
 
-The verdict is at most 3 sentences. It needs at least one placeholder and one exact quote.
+The verdict is at most 3 sentences. It needs at least one exact quote. Use a measurement only when it proves the point about the habit you chose. Otherwise leave numbers out.
 The fix is one instruction they can follow on the next attempt, with no placeholders.
 The example opening uses only facts the speaker gave. Where a fact is missing, write [the fact needed].
 
