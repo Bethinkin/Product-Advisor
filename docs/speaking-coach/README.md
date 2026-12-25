@@ -6,6 +6,7 @@ Working title. An iPhone app, built with Expo, that records practice answers, me
 |---|---|
 | [Design](../superpowers/specs/2026-12-25-speaking-coach-design.md) | Why this exists, what was decided, what is out of scope |
 | [Requirements](requirements.md) | What the system must do, in EARS form, with priority and verification |
+| [Visual design](visual-design.md) | What the app looks like, its rules, colors and type, and which screens cover which requirements |
 | [Technical spec](technical-spec.md) | Data, measurement formulas, endpoints, coach contract |
 | [Scenarios](scenarios.md) | The 40 practice scenarios, for review |
 | [Build plan](../superpowers/plans/2026-12-25-speaking-coach.md) | Tasks in order, with tests, traced to requirement IDs |
