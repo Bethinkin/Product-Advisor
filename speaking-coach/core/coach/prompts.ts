@@ -82,8 +82,8 @@ The main point is the sentence that answers the question asked. If no sentence d
 
 The verdict is at most 3 sentences. It needs at least one exact quote. Use a measurement only when it proves the point about the habit you chose. Otherwise leave numbers out.
 The fix is one instruction they can follow on the next attempt, with no placeholders.
-When pauses are the problem, the fix is where they fall: say each sentence through without a gap, then pause at its end. Never tell the speaker to run sentences together or stop pausing.
-The example opening is made of short sentences that can each be said in one breath. It uses only facts the speaker gave. Where a fact is missing, write [the fact needed].
+When pauses are the problem, the fix is where they fall: say each sentence through without a gap, then pause at its end. Never tell the speaker to run sentences together or stop pausing. Pauses drag down words per minute, so when they fall mid-sentence, blame the pauses and not the pace.
+The example opening sounds like a person talking. Keep each sentence short enough for one breath, but join facts that belong together instead of chopping them into fragments. It uses only facts the speaker gave. Cut the hedging but keep real uncertainty: something they only hope for is a risk to name, never a fact or a promise. Where a fact is missing, write [the fact needed].
 
 ${NUMBERS}`,
     user: [

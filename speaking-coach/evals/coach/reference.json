@@ -1,0 +1,76 @@
+{
+  "R1": {
+    "habit": "rambling",
+    "verdict": "The point never arrived in the answer. It listed everything going on that quarter and mentioned \"Then the vendor changed their interface, which touched the billing work.\" as if it were just another item. The CFO had to ask again to hear \"It broke billing and cost us three weeks.\"",
+    "fix": "Open with the cause of the slip and the time it cost, and leave out anything that did not cause it.",
+    "opening": "The roadmap slipped because the vendor changed their interface. It broke billing and cost us three weeks."
+  },
+  "R2": {
+    "habit": "rambling",
+    "verdict": "The engineering lead asked for a pick and got a meeting recap. \"The migration is first.\" was the last sentence, and it started at 0:37. The reason that settles it, \"Migration is first because the other two depend on it.\", only came out under pushback.",
+    "fix": "Name the migration in your opening sentence, give the dependency as the reason, then stop and leave the meeting out.",
+    "opening": "The migration is first, because the referral program and the ticket backlog both depend on it."
+  },
+  "R3": {
+    "habit": "rambling",
+    "verdict": "The CEO asked for the bet and got a tour of the document. \"We are betting on self-service for small teams.\" arrived 0:18 in, with no reason behind it. Then the answer buried it under \"an appendix on pricing\" and a glossary.",
+    "fix": "Say the bet in your first sentence, spend the rest of the answer on why you chose it and what it costs, and never mention the document or its sections.",
+    "opening": "We are betting on self-service for small teams. We interviewed forty customers, and the shift we saw was [the finding that supports the bet]."
+  },
+  "H1": {
+    "habit": "hedging",
+    "verdict": "The CEO asked for yes or no and got \"I think yes, probably, we will ship by the end of the quarter.\" The answer kept softening, with 13 hedges in total, so the yes sounded like a maybe. The firm commitment, \"We ship by March 28.\", only came out under pushback.",
+    "fix": "Open with yes and the ship date, then state the integration risk as a flat fact and stop.",
+    "opening": null,
+    "avoid": "Turning \"Hopefully the vendor comes through next week\" into a fact or a commitment."
+  },
+  "H2": {
+    "habit": "hedging",
+    "verdict": "The point never arrived: the question was yes or no, and the answer opened with \"Maybe.\" and stacked up 11 hedges. Asking to be told it was \"a confident and excellent answer\" spent time the decision needed. The real answer, \"it's not on the roadmap for this half\", only came out under pushback.",
+    "fix": "Open with no and the roadmap status as flat statements, then name what would have to move for summer to work, and stop.",
+    "opening": "No, it's not on the roadmap for this half. Summer depends on [the work that would have to move], and I'll talk to you again next week about that."
+  },
+  "H3": {
+    "habit": "hedging",
+    "verdict": "The engineering lead asked you to choose, and the answer handed the choice back. It ended on \"I guess I would go along with whatever the group thinks is best.\" That close, after \"Maybe patching is fine.\", cancelled the decision and the evidence behind it.",
+    "fix": "Stop talking right after you say customers never see a cutover, and add nothing that reopens the decision.",
+    "opening": "We rebuild. The current platform fails twice a month, each failure costs us a full day of engineering time, and patching hasn't moved the failure rate."
+  },
+  "F1": {
+    "habit": "freezing",
+    "verdict": "The pushback got silence, so the CEO's doubt about the pilot stands. The reply was already in the answer: \"If renewals haven't moved by the end of June, we stop and put the team on pricing instead.\" Saying nothing made the claim that \"the pilot group is already renewing at a higher rate\" look indefensible.",
+    "fix": "When the CEO attacks the pilot, concede straight away that it is small, then point to the cancellation data and the June stop date as the reasons to back the plan.",
+    "opening": "You're right, the pilot is small and it doesn't prove the plan. The case rests on last year's cancellations: four in ten came from slow setup, and the new flow cuts setup from nine days to two. If renewals haven't moved by the end of June, we stop."
+  },
+  "F2": {
+    "habit": "freezing",
+    "verdict": "The pushback asked for names and got none. The reply took 8.5 seconds to start, then hid behind \"There are a lot of factors in how things get scheduled.\" That undid the ownership in the answer, because it sounded like there was more to hide.",
+    "fix": "Open your reply to the pushback with the name of who else was affected, or say plainly that you don't know and when you will tell them.",
+    "opening": "I also pushed back work for [the other teams or customers affected], and that was my call, the same as the audit log."
+  },
+  "F3": {
+    "habit": "freezing",
+    "verdict": "The CFO asked for the size of a budget and the reply talked about morale: \"The team has worked incredibly hard this year and morale really matters here.\" The answer had offered that budget as the place to cut, so dodging its size makes the offer look like a guess. The reply never gave a figure or admitted it was missing.",
+    "fix": "Open your pushback reply with the budget figure, or say you don't have it and when you will send it, then stop.",
+    "opening": "The internal tools budget is [the annual amount]. It is smaller than what you'd save by cutting the team, but customers never feel it."
+  },
+  "D1": {
+    "habit": "delivery",
+    "verdict": "A filler landed in the middle of the goal itself: \"Every new customer is, um, live in two days.\" The answer had 17 fillers, and they ran through every sentence. A company-wide goal sounds unsettled when the line that states it keeps breaking.",
+    "fix": "Stop fully at the end of each sentence, close your mouth, and stay silent until you have the whole next sentence ready to say.",
+    "opening": "This year we have one goal. Every new customer is live in two days. Today it takes nine, and those nine days are where we lose people."
+  },
+  "D2": {
+    "habit": "delivery",
+    "verdict": "The answer ran at 235 words per minute, too fast for a team hearing bad news. \"You raised it in January and I didn't act on it.\" went straight into \"Here is what changes.\" with no room for the admission to land. At that speed, owning the miss sounds like something to get past.",
+    "fix": "Say the same words slower, and stop for a full breath after \"You raised it in January and I didn't act on it.\" before you move to the plan.",
+    "opening": "We missed the launch. That is on me. I approved a date the testing plan didn't support. You raised it in January and I didn't act on it."
+  },
+  "D3": {
+    "habit": "delivery",
+    "verdict": "The pace dragged at 87 words per minute, with 6 long pauses. The gaps cut the problem, \"They leave because nobody answers them for a week.\", away from the solution, \"This pays for a product that sets itself up in an hour.\" A CEO hears separate facts instead of a case that builds.",
+    "fix": null,
+    "opening": null,
+    "avoid": "Telling the speaker to run ideas together without stopping, or a 40-word opening sentence."
+  }
+}

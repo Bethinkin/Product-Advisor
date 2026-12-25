@@ -2,7 +2,8 @@
 // Needs COACH_MODEL and ANTHROPIC_API_KEY. Costs well under a dollar a run.
 // Without a key, set COACH_REPLIES to a folder: prompts are written there for the 12 answers,
 // and replies are read back from it. See by-hand.ts.
-import { mkdirSync, writeFileSync } from "node:fs";
+// COACH_ONLY=H1,D3 runs just those answers.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import Anthropic from "@anthropic-ai/sdk";
 import type { PushbackInput, Speech, VerdictInput } from "../../core/coach/prompts.ts";
 import { CoachError, runPushback, runRedo, runVerdict } from "../../core/coach/run.ts";
@@ -12,7 +13,7 @@ import { timeToPoint } from "../../core/measure/quotes.ts";
 import { BUILT_IN } from "../../core/scenarios/built-in.ts";
 import { claudeComplete } from "../../supabase/functions/api/claude.ts";
 import { byHand, Waiting } from "./by-hand.ts";
-import { CASES, REDOS, speak, type Spoken } from "./cases.ts";
+import { CASES as ALL_CASES, REDOS, speak, type Spoken } from "./cases.ts";
 
 const replies = process.env.COACH_REPLIES;
 const model = process.env.COACH_MODEL;
@@ -26,6 +27,16 @@ const profile = {
   audiences: "CEO, CFO, board, engineering and sales leaders",
   topics: "roadmap, strategy, platform investment",
 };
+type Reference = { habit: string; verdict: string; fix: string | null; opening: string | null; avoid?: string };
+/** Verdicts the user approved, for judging tone and advice by eye. Matching wording is not the goal. */
+const REFERENCE: Record<string, Reference> = JSON.parse(readFileSync(new URL("./reference.json", import.meta.url), "utf8"));
+
+const only = process.env.COACH_ONLY?.split(",").map((id) => id.trim());
+const unknown = only?.filter((id) => !ALL_CASES.some((c) => c.id === id)) ?? [];
+if (unknown.length) throw new Error(`Unknown answers in COACH_ONLY: ${unknown.join(", ")}`);
+const CASES = only ? ALL_CASES.filter((c) => only.includes(c.id)) : ALL_CASES;
+const skipExtras = Boolean(replies || only);
+
 const NUMBER_WORD =
   /\b(zero|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|dozen|twice)\b/i;
 const PRAISE = /\b(great|excellent|strong|confident|impressive|well done|nice|solid)\b/i;
@@ -69,6 +80,13 @@ async function guarded(id: string, work: (t: ReturnType<typeof tracked>) => Prom
     return { id, ok: false, hit: false, tries: t.seen.tries, ms: t.seen.ms, notes: e.problems, body: "No usable reply." };
   }
 }
+
+const compare = (r: Reference) => [
+  `*Approved verdict:* ${r.verdict}`,
+  ...(r.fix ? [`*Approved fix:* ${r.fix}`] : []),
+  ...(r.opening ? [`*Approved opening:* ${r.opening}`] : []),
+  ...(r.avoid ? [`*Avoid:* ${r.avoid}`] : []),
+];
 
 const verdictRow = (c: (typeof CASES)[number]) =>
   guarded(c.id, async ({ complete }) => {
@@ -115,6 +133,8 @@ const verdictRow = (c: (typeof CASES)[number]) =>
         `> **Fix:** ${v.fix}`,
         ">",
         `> **Try opening with:** ${v.exampleOpening}`,
+        "",
+        ...compare(REFERENCE[c.id]!),
       ].join("\n\n"),
     };
   });
@@ -166,8 +186,8 @@ async function pool<T>(jobs: (() => Promise<T>)[], size: number): Promise<T[]> {
 const rows = await pool<Row>(
   [
     ...CASES.map((c) => () => verdictRow(c)),
-    ...(replies ? [] : CASES.map((c) => () => pushbackRow(c))),
-    ...(replies ? [] : REDOS.map((r) => () => redoRow(r))),
+    ...(skipExtras ? [] : CASES.map((c) => () => pushbackRow(c))),
+    ...(skipExtras ? [] : REDOS.map((r) => () => redoRow(r))),
   ],
   6,
 );
@@ -175,7 +195,8 @@ const rows = await pool<Row>(
 const verdicts = rows.slice(0, CASES.length);
 const redos = rows.slice(CASES.length * 2);
 const hits = verdicts.filter((r) => r.hit).length;
-const passed = hits >= 10 && rows.every((r) => r.ok) && redos.every((r) => r.hit);
+const needed = only ? CASES.length : 10;
+const passed = hits >= needed && rows.every((r) => r.ok) && redos.every((r) => r.hit);
 const slowest = Math.max(...rows.map((r) => r.ms)) / 1000;
 
 for (const r of rows) {
@@ -183,14 +204,14 @@ for (const r of rows) {
     `${r.ok && r.hit ? "ok  " : "LOOK"} ${r.id.padEnd(13)} ${r.tries} call(s) ${(r.ms / 1000).toFixed(1)}s ${r.notes.join("; ")}`,
   );
 }
-console.log(`\nHabit: ${hits}/12. ${replies ? "Pushbacks and redos not run." : `Redos: ${redos.filter((r) => r.hit).length}/3. Slowest: ${slowest.toFixed(1)}s.`}`);
+console.log(`\nHabit: ${hits}/${CASES.length}. ${skipExtras ? "Pushbacks and redos not run." : `Redos: ${redos.filter((r) => r.hit).length}/3. Slowest: ${slowest.toFixed(1)}s.`}`);
 console.log(`Tokens: ${cost.input} in, ${cost.output} out. ${passed ? "PASS" : "FAIL"}`);
 
 const out = new URL("./results/", import.meta.url);
 mkdirSync(out, { recursive: true });
 writeFileSync(
   new URL("latest.md", out),
-  `# Coach test results\n\nHabit chosen as expected: ${hits} of 12. ${replies ? "Run with Claude Code agents, not the API. Pushbacks and redos were not run." : `Redos judged as expected: ${redos.filter((r) => r.hit).length} of 3.`} ${passed ? "Passed." : "Did not pass."}\n\n${rows
+  `# Coach test results\n\nHabit chosen as expected: ${hits} of ${CASES.length}. ${replies ? "Run with Claude Code agents, not the API. " : ""}${skipExtras ? "Pushbacks and redos were not run." : `Redos judged as expected: ${redos.filter((r) => r.hit).length} of 3.`} ${passed ? "Passed." : "Did not pass."}\n\n${rows
     .map((r) => `## ${r.id}\n\n${r.body}\n\n${r.notes.length ? `Flags: ${r.notes.join("; ")}\n` : ""}`)
     .join("\n")}`,
 );
