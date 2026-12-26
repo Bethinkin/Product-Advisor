@@ -22,7 +22,7 @@ All tables have `user_id` and row-level security limited to that user. Times are
 
 | Table | Fields |
 |---|---|
-| `profile` | `user_id` PK, `role`, `audiences`, `topics`, `hedge_phrases text[]`, `privacy_accepted_at` |
+| `profile` | `user_id` PK, `role`, `audiences`, `topics`, `hedge_phrases text[]` (null means the default list), `privacy_accepted_at` |
 | `scenario` | `id`, `user_id` (null when built in), `habit` (null when custom), `listener`, `question`, `limit_seconds` |
 | `rep` | `id`, `user_id`, `scenario_id`, `pushback_text`, `pushback_skipped`, `abandoned_at`, `created_at` |
 | `turn` | `id`, `rep_id`, `user_id`, `kind`, `audio_path`, `mime_type`, `duration_ms`, `envelope real[]`, `status`, `froze`, `transcript jsonb`, `measurements jsonb`, `audio_deleted_at`, `created_at`; unique (`rep_id`, `kind`) |
@@ -32,6 +32,8 @@ All tables have `user_id` and row-level security limited to that user. Times are
 - `turn.status`: `pending_upload`, `uploaded`, `ready`, `no_speech`, `failed`.
 - Re-recording a turn replaces its row and deletes its old audio.
 - The current step and the current focus are derived from these rows, not stored.
+
+**Sign-in.** Email and password through Supabase, with sign-ups off and one user added by hand. The server also checks that the session's email is `ALLOWED_EMAIL`. The session is stored in the iPhone's secure storage in 1000-character pieces, because values over 2048 bytes can be refused. [SEC-01, SEC-02, SEC-03, SEC-06]
 
 ## Types
 
@@ -130,6 +132,7 @@ All require a session except the purge job. All return `{ error: { code, message
 | `no_speech` | 422 | REC-07 |
 | `transcription_failed` | 502 | MEA-09 |
 | `coach_failed` | 502 | COA-06; includes `measurements` |
+| `internal` | 500 | Anything unexpected. The log gets only the error's type. |
 
 ## Transcription
 

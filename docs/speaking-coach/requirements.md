@@ -126,7 +126,7 @@ Requirements use EARS (Easy Approach to Requirements Syntax). "The app" means th
 | ID | EARS | Requirement | Priority | Verify by |
 |---|---|---|---|---|
 | SEC-01 | U | The app shall allow only one configured email address to sign in. | M | Integration |
-| SEC-02 | E | When the user signs in, the app shall use a code typed into the app rather than an email link. | M | Screen, Phone |
+| SEC-02 | E | When the user signs in, the app shall use an email and password typed into the app rather than an email link. | M | Screen, Phone |
 | SEC-06 | U | The app shall store the sign-in session in the iPhone's secure storage. | M | Unit |
 | SEC-03 | X | If a request has no valid session, then the app shall refuse it and return no data. | M | Integration |
 | SEC-04 | U | The app shall keep service keys on the server. | M | Review |
@@ -182,7 +182,7 @@ The 30% targets are starting guesses. Reset them once the first 5 reps show the 
 | A silent pushback triggers a question (PSH-04) instead of being discarded. | Silence is what freezing looks like. Discarding it would hide the problem. |
 | Short pushback answers are accepted (REC-07 covers only answer and redo). | "March 14" can be the best possible reply. |
 | Pushback starts on a tap (PSH-02), then counts down by itself. | Avoids starting to record while the user is looking away. |
-| Sign-in uses a code (SEC-02). | A typed code needs no link handling, which Expo Go makes awkward. |
+| Sign-in uses a password (SEC-02). Changed from an emailed code on 2026-12-26. | Free Supabase projects created since June 2026 can't edit sign-in emails, so they can't send a code. A password needs no email and no link handling. |
 | Per-minute rates are hidden for short speech (MEA-06). | One "um" in four seconds would read as 15 a minute. |
 
 ## Changes in version 1.1

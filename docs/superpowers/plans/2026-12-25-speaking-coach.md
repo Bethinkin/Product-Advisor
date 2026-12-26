@@ -54,7 +54,8 @@
 |---|---|
 | 1 | Done. The phone test passed: `docs/speaking-coach/phone-test-results.md`. OPN-02 is still open. |
 | 3, 7A, 11A | Built and tested. The coach has not yet been run against Claude; Task 8 does that. |
-| All others | Ready to start, Task 2 first |
+| 2 | Built and tested against a local Supabase. Not yet run on the phone or against a hosted project. |
+| All others | Ready to start |
 
 ---
 
@@ -88,15 +89,15 @@
 **Interfaces:**
 - Produces: `requireUser(req: Request): Promise<{ id: string; email: string }>` (throws `ApiError("unauthorized")`); `class ApiError extends Error { code; status; extra? }`; `withErrors(handler)`; `userDb(req)`; `adminDb()`; `supabase` (app client).
 
-- [ ] **Step 1: Write failing tests** against local Supabase
-  - `rejects sign-in for any email other than ALLOWED_EMAIL`: no code is sent, and the response matches a normal one
+- [x] **Step 1: Write failing tests** against local Supabase
+  - `rejects any email other than ALLOWED_EMAIL`, and an unknown email gets the same answer as a wrong password
   - `returns 401 unauthorized with no session`
   - `session is written to expo-secure-store`
   - `user B reads zero of user A's rows` for `profile`, `rep`, `turn`, `assessment`, and cannot read A's file in storage
-- [ ] **Step 2: Run** `npm run test:integration`. Expected: FAIL.
-- [ ] **Step 3: Implement.** Tables exactly as in the technical spec, row-level security on all, and a private `recordings` bucket with paths `{user_id}/{turn_id}`. Turn off public sign-ups. Sign-in calls `signInWithOtp` then `verifyOtp`, and the email template shows the code. Check both calls against current Supabase docs.
-- [ ] **Step 4: Run** the tests, `npx tsc --noEmit` and `npx expo export --platform ios`. Expected: PASS.
-- [ ] **Step 5: Commit** `feat: scaffold app with single-user sign-in`
+- [x] **Step 2: Run** `npm run test:integration`. Expected: FAIL.
+- [x] **Step 3: Implement.** Tables exactly as in the technical spec, row-level security on all, and a private `recordings` bucket with paths `{user_id}/{turn_id}`. Turn off public sign-ups. Sign-in calls `signInWithPassword` (changed from an emailed code, see SEC-02).
+- [x] **Step 4: Run** the tests, `npx tsc --noEmit` and `npx expo export --platform ios`. Expected: PASS.
+- [x] **Step 5: Commit** `feat: scaffold app with single-user sign-in`
 
 ---
 

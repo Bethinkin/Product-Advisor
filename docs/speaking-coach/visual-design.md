@@ -1,6 +1,6 @@
 # Visual design
 
-Screens: https://claude.ai/artifact/9oSb3BKxBvhyJhY7m6XWsQ (private). 23 screens, drawn at 440 x 956 points for an iPhone 17 Pro Max. The build must also work at 375 points wide (NFR-04).
+Screens: https://claude.ai/artifact/9oSb3BKxBvhyJhY7m6XWsQ (private). 22 screens, drawn at 440 x 956 points for an iPhone 17 Pro Max. The build must also work at 375 points wide (NFR-04).
 
 **Idea.** The app is a Swiss enamel watch dial. Light and color stand in for the room: white enamel when things are calm, deep red when the pushback hits. There are no pictures of people or rooms.
 
@@ -26,7 +26,7 @@ Screens: https://claude.ai/artifact/9oSb3BKxBvhyJhY7m6XWsQ (private). 23 screens
 | Margins | 28 points | Left and right |
 | Tap targets | 44 points or more | All controls (NFR-04) |
 
-Images are in `speaking-coach/assets/dial/`: `white.jpg` (shown at 110% brightness), `red.jpg`, `hand.png`, `crown.png`. The hand turns around a point 92.4% down its height.
+Images are in `speaking-coach/assets/dial/`: `white.jpg` (already brightened), `red.jpg`, `hand.png`, `crown.png`. The hand turns around a point 92.4% down its height.
 
 ## Screens and requirements
 
@@ -39,14 +39,14 @@ Images are in `speaking-coach/assets/dial/`: `white.jpg` (shown at 110% brightne
 | Verdict, Verdict failed | COA-01 to COA-06 |
 | Redo | RED-01 to RED-03 |
 | Progress, Past reps, Past rep | PRO-01, PRO-04 to PRO-06 |
-| Sign in, Code, Privacy | SEC-01, SEC-02, PRV-01 |
+| Sign in, Privacy | SEC-01, SEC-02, PRV-01 |
 | Settings, Delete everything | SET-01, SET-02, PRV-04 |
 
 Not drawn: Progress before five reps (PRO-02), transcription failure (MEA-09, use the Upload failed layout), a past rep whose audio is gone (PRV-03), and the focus switching (FOC-03).
 
 ## Check during the build
 
-- The narrow headings need Instrument Sans at 75% width. Confirm Expo Go can show it, by loading a separate narrow font file if needed.
+- The narrow headings use a separate font file cut at 75% width, `speaking-coach/assets/fonts/`. It renders in a web build. Confirm it on the phone.
 - With Reduce Motion on, the hand jumps once a second instead of sweeping.
 - Measure text contrast on `red.jpg` and `white.jpg` (NFR-05). It has only been judged by eye.
 - With larger text sizes, screens scroll. Nothing is cut off.
