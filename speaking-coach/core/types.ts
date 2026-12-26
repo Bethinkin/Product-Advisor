@@ -36,3 +36,12 @@ export type Scenario = {
   question: string;
   limitSeconds: number;
 };
+
+/** Null means not set. For hedge phrases, it means the default list. */
+export type SavedProfile = {
+  role: string | null;
+  audiences: string | null;
+  topics: string | null;
+  hedgePhrases: string[] | null;
+  privacyAcceptedAt: string | null;
+};

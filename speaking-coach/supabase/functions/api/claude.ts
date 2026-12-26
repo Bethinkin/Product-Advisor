@@ -12,6 +12,7 @@ export function claudeComplete(
   client: Anthropic,
   model: string,
   onReply?: (r: { ms: number; usage: Anthropic.Usage }) => void,
+  signal?: AbortSignal,
 ): Complete {
   return async (prompt, schema) => {
     const started = Date.now();
@@ -24,7 +25,7 @@ export function claudeComplete(
           messages: [{ role: "user", content: prompt.user }],
           output_config: { effort: "medium", format: zodOutputFormat(schema) },
         },
-        { timeout: TIMEOUT_MS },
+        { timeout: TIMEOUT_MS, signal },
       );
       onReply?.({ ms: Date.now() - started, usage: response.usage });
       return response.stop_reason === "end_turn" ? response.parsed_output : null;

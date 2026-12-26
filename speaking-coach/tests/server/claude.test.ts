@@ -57,3 +57,10 @@ test("lets API errors through", async () => {
     Anthropic.AuthenticationError,
   );
 });
+
+test("a stop signal ends the call", async () => {
+  const { client } = clientReplying('{"text":"Why?"}');
+  await expect(
+    claudeComplete(client, "test-model", undefined, AbortSignal.abort())(prompt, PushbackSchema),
+  ).rejects.toBeInstanceOf(Anthropic.APIUserAbortError);
+});
