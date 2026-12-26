@@ -1,3 +1,5 @@
+import type { z } from "zod";
+
 const STATUS = {
   unauthorized: 401,
   not_found: 404,
@@ -34,4 +36,11 @@ export function withErrors(handler: (req: Request) => Promise<Response>) {
       return Response.json({ error: { code: "internal", message: "Something went wrong. Try again." } }, { status: 500 });
     }
   };
+}
+
+/** The message names no values, because they can be the user's words. */
+export function parse<T extends z.ZodType>(schema: T, body: unknown): z.infer<T> {
+  const result = schema.safeParse(body);
+  if (!result.success) throw new ApiError("invalid", "Something in that request isn’t valid.");
+  return result.data;
 }

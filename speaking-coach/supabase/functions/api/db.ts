@@ -2,8 +2,10 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 declare const Deno: { env: { get(name: string): string | undefined } };
 
+export const optionalEnv = (name: string) => Deno.env.get(name) || undefined;
+
 export function env(name: string): string {
-  const value = Deno.env.get(name);
+  const value = optionalEnv(name);
   if (!value) throw new Error(`Missing setting ${name}`);
   return value;
 }
@@ -24,7 +26,19 @@ export function userDb(req: Request): SupabaseClient {
   });
 }
 
-/** Bypasses row-level security. Only for the purge job and Delete everything. */
+/** Bypasses row-level security. Only for built-in scenarios, the purge job and Delete everything. */
 export function adminDb(): SupabaseClient {
   return createClient(env("SUPABASE_URL"), key("SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY"), options);
+}
+
+/** Unwraps a database or storage reply. Keeps the error's code and drops its message, which can quote a row. */
+export function must<R extends { data: unknown; error: { code?: string; name?: string } | null }>(
+  reply: R,
+): Extract<R, { error: null }>["data"] {
+  if (reply.error) {
+    const error = new Error("Database request failed");
+    error.name = `DatabaseError ${reply.error.code ?? reply.error.name ?? ""}`.trim();
+    throw error;
+  }
+  return reply.data;
 }
