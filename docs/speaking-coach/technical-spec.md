@@ -123,6 +123,16 @@ All require a session except the purge job. All return `{ error: { code, message
 | `DELETE /api/data` | `{ confirm: "DELETE" }` | `{ deleted: true }` |
 | `GET /api/cron/purge-audio` | `Authorization: Bearer CRON_SECRET` | `{ purged: number }` |
 
+Decisions made while building the rep endpoints:
+
+- Built-in questions live in `core/scenarios/built-in.ts`. Starting a rep copies that question into `scenario`, so editing the file is enough.
+- Only the current step can be recorded, so a finished answer, pushback or redo can't be replaced (`wrong_step`). A pushback also needs its question first.
+- An answer or redo under 5 seconds is refused before it reaches Deepgram.
+- A silent answer or redo returns the `no_speech` error. A silent pushback returns status `no_speech` with a 200, because the app then asks whether the user froze.
+- Processing before the upload has finished returns `wrong_step`. The app then uploads again.
+- The phone keeps each waiting recording as one audio file and one JSON file, named by rep and step, until the server has processed it. If a reply gets lost, a retry fetches the stored result and pays for no second transcript.
+- `DEEPGRAM_URL` points local tests at a stand-in. Leave it unset on the hosted project.
+
 | Error code | Status | When |
 |---|---|---|
 | `unauthorized` | 401 | No session |

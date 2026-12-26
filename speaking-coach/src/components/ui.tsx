@@ -6,20 +6,34 @@ export function Title(props: TextProps) {
   return <Text accessibilityRole="header" {...props} style={[s.title, props.style]} />;
 }
 
+export function Heading(props: TextProps) {
+  return <Text accessibilityRole="header" {...props} style={[s.heading, props.style]} />;
+}
+
 export function Body(props: TextProps) {
   return <Text {...props} style={[s.body, props.style]} />;
 }
 
-export function Button({ label, onPress, disabled }: { label: string; onPress(): void; disabled?: boolean }) {
+type ButtonProps = { label: string; onPress(): void; disabled?: boolean; outline?: boolean };
+
+export function Button({ label, onPress, disabled, outline }: ButtonProps) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [s.button, (pressed || disabled) && s.dim]}
+      style={({ pressed }) => [s.button, outline && s.outline, (pressed || disabled) && s.dim]}
     >
-      <Text style={s.buttonText}>{label}</Text>
+      <Text style={[s.buttonText, outline && { color: color.ink }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function QuietButton({ label, onPress }: { label: string; onPress(): void }) {
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [s.quiet, pressed && s.dim]}>
+      <Text style={s.quietText}>{label}</Text>
     </Pressable>
   );
 }
@@ -35,11 +49,15 @@ export function Field({ label, ...input }: { label: string; ref?: Ref<ComponentR
 
 const s = StyleSheet.create({
   title: { fontFamily: font.narrow, fontSize: 72, lineHeight: 78, letterSpacing: -1, color: color.ink },
+  heading: { fontFamily: font.narrow, fontSize: 44, lineHeight: 47, letterSpacing: -0.6, color: color.ink },
   body: { fontFamily: font.regular, fontSize: 18, lineHeight: 27, color: color.ink },
   button: {
     minHeight: 56, borderRadius: 28, paddingHorizontal: 24, paddingVertical: 14,
     alignItems: "center", justifyContent: "center", backgroundColor: color.ink,
   },
+  outline: { backgroundColor: "transparent", borderWidth: 1.5, borderColor: color.ink },
+  quiet: { minHeight: 48, alignItems: "center", justifyContent: "center" },
+  quietText: { fontFamily: font.regular, fontSize: 17, color: color.grey },
   dim: { opacity: 0.6 },
   buttonText: { fontFamily: font.semiBold, fontSize: 17, color: color.white, textAlign: "center" },
   label: { fontFamily: font.semiBold, fontSize: 16, color: color.ink },

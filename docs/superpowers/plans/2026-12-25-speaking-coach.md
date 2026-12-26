@@ -55,6 +55,7 @@
 | 1 | Done. The phone test passed: `docs/speaking-coach/phone-test-results.md`. OPN-02 is still open. |
 | 3, 7A, 11A | Built and tested. The coach has not yet been run against Claude; Task 8 does that. |
 | 2 | Built and tested against a local Supabase. Not yet run on the phone or against a hosted project. |
+| 4, 5, 6 | Built and tested here. Recorder not yet run on the phone, which happens in Task 9 |
 | All others | Ready to start |
 
 ---
@@ -164,16 +165,16 @@ expect(m.wordsPerMinute).toBeCloseTo(114);
 **Interfaces:**
 - Produces: `transcribe(audio: ArrayBuffer, mimeType: string, fetchFn?: typeof fetch): Promise<Transcript>`, which throws `ApiError("transcription_failed")`
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
   - `sends required options`: URL has `filler_words=true`, `mip_opt_out=true`, `punctuate=true`, `smart_format=false`, and the configured model
   - `maps response`: seconds become whole milliseconds, `punctuated_word` is preferred over `word`, and an "um" in the fixture survives
   - `returns empty words for silence`
   - `retries once on 503, then throws transcription_failed`; `does not retry on 400`
   - `error message contains no transcript text or key`
-- [ ] **Step 2: Run** `npx vitest run tests/server/transcribe.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement** with plain `fetch` and a 30-second timeout.
-- [ ] **Step 4: Run** again. Expected: PASS.
-- [ ] **Step 5: Commit** `feat: add transcription`
+- [x] **Step 2: Run** `npx vitest run tests/server/transcribe.test.ts`. Expected: FAIL.
+- [x] **Step 3: Implement** with plain `fetch` and a 30-second timeout.
+- [x] **Step 4: Run** again. Expected: PASS.
+- [x] **Step 5: Commit** `feat: add transcription`
 
 ---
 
@@ -187,10 +188,10 @@ expect(m.wordsPerMinute).toBeCloseTo(114);
 - Produces:
   - `type Recording = { uri: string; durationMs: number; envelope: number[] | null; endedBy: "user" | "limit" | "interruption" }`
   - `useRecorder(opts: { limitMs: number; onEnd(r: Recording): void }): { status: "idle" | "recording"; elapsedMs: number; open(): Promise<void>; start(): void; stop(): Promise<void> }`
-  - `queue.put(turnId, recording)`, `queue.list()`, `queue.remove(turnId)`, `queue.clear()`. Files live in the app's document folder, with a JSON index. `remove` and `clear` delete the audio files too.
+  - `queue.put(repId, kind, recording)`, `queue.list()`, `queue.remove(repId, kind)`, `queue.clear()`. Files live in the app's document folder, with a JSON index. `remove` and `clear` delete the audio files too.
   - `<Recorder limitSeconds autoStart onRecording />`
 
-- [ ] **Step 1: Write failing tests** with a fake expo-audio recorder and fake timers
+- [x] **Step 1: Write failing tests** with a fake expo-audio recorder and fake timers
   - `stops at limit + 30 s with endedBy "limit"`
   - `app moving to background at 20 s ends with endedBy "interruption" and a saved file`; same when the recorder reports it is no longer recording
   - `a brief "inactive" state, such as opening Control Center, does not end the recording`
@@ -198,10 +199,10 @@ expect(m.wordsPerMinute).toBeCloseTo(114);
   - `envelope has one value per 100 ms, and is null when no levels are reported`
   - `queue lists the same recording after a restart`
   - `queue.remove deletes the audio file`
-- [ ] **Step 2: Run** `npx jest tests/app/record`. Expected: FAIL.
-- [ ] **Step 3: Implement,** using what worked in the phone test (`git show 7202870:spike/phone-test/App.tsx`). Switch the audio mode back to playback after stopping, or the iPhone uses the quiet earpiece. After an interruption, show "Use this" and "Record again." Announce start and stop to VoiceOver.
-- [ ] **Step 4: Run** again. Expected: PASS.
-- [ ] **Step 5: Commit** `feat: add recorder that survives interruptions`
+- [x] **Step 2: Run** `npx jest tests/app/record`. Expected: FAIL.
+- [x] **Step 3: Implement,** using what worked in the phone test (`git show 7202870:spike/phone-test/App.tsx`). Switch the audio mode back to playback after stopping, or the iPhone uses the quiet earpiece. After an interruption, show "Use this" and "Record again." Announce start and stop to VoiceOver.
+- [x] **Step 4: Run** again. Expected: PASS.
+- [x] **Step 5: Commit** `feat: add recorder that survives interruptions`
 
 ---
 
@@ -217,11 +218,11 @@ expect(m.wordsPerMinute).toBeCloseTo(114);
   - `type Step = "answer" | "pushback" | "verdict" | "redo" | "compare" | "done"`
   - `type RepDetail = { id; scenario; pushbackText; pushbackSkipped; turns: Partial<Record<TurnKind, Turn>>; assessments: { verdict?: Verdict; redo?: RedoAssessment } }`
   - `nextStep(rep: RepDetail): Step`
-  - `getRep(userId, repId): Promise<RepDetail>`
-  - `processTurn(userId, turnId, input: { durationMs; envelope }): Promise<Turn>` (server)
-  - `uploadTurn(repId, kind, recording): Promise<Turn>` (app)
+  - `getRep(db, repId): Promise<RepDetail>`, where `db` is the signed-in user's client
+  - `processTurn(db, turnId, body)` (server)
+  - `uploadTurn(repId, kind, recording): Promise<UploadedTurn>` and `sendQueued(item)` for retries (app)
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
   - `nextStep`: one case per row of the rep steps table, plus skipped pushback and frozen pushback both giving `verdict`
   - `rejects custom questions of 9 and 301 characters, and a 45-second limit` with `invalid`
   - `answer of 4999 ms returns no_speech`; `answer with no words returns no_speech`
@@ -232,10 +233,10 @@ expect(m.wordsPerMinute).toBeCloseTo(114);
   - `transcription failure marks the turn failed, keeps the audio, and a retry succeeds`
   - `audio link expires in 600 seconds`; `another user's turn returns not_found`
   - `an upload that gets 401 stays in the queue and succeeds after sign-in`
-- [ ] **Step 2: Run** `npm test`. Expected: FAIL.
-- [ ] **Step 3: Implement** the endpoints as listed in the technical spec. `uploadTurn` writes to the queue first and removes the entry only after processing succeeds.
-- [ ] **Step 4: Run** again. Expected: PASS.
-- [ ] **Step 5: Commit** `feat: add rep and turn pipeline`
+- [x] **Step 2: Run** `npm test`. Expected: FAIL.
+- [x] **Step 3: Implement** the endpoints as listed in the technical spec. `uploadTurn` writes to the queue first and removes the entry only after processing succeeds.
+- [x] **Step 4: Run** again. Expected: PASS.
+- [x] **Step 5: Commit** `feat: add rep and turn pipeline`
 
 ---
 
@@ -331,6 +332,7 @@ expect(render("Your point came at {{timeToPoint}}.", { timeToPoint: "0:41" })).t
 **Interfaces:**
 - Consumes: `nextStep`, `<Recorder>`, `uploadTurn`, rep endpoints
 - Produces: `/rep/:id`, which renders the current step
+- Notes from Task 5: `<Recorder>` already shows the confidentiality reminder. Its "cut off" and "microphone off" messages replace the question, so hide the question while they show. On opening a rep, look in `queue.list()` first: a waiting recording means Retry, not a new take.
 
 - [ ] **Step 1: Write failing screen tests** with a fake recorder and a stubbed API
   - `privacy notice names Deepgram and Anthropic, blocks recording until accepted, and appears once`

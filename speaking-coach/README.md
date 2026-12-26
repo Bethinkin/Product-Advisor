@@ -5,10 +5,10 @@ Practice answers out loud, face pushback, get one blunt fix, redo. See `../docs/
 **Built so far**
 
 - `core/`: measurements, coach rules and scenarios, with no phone, network or database code
-- `supabase/`: tables, privacy rules, recording storage, and a server that only answers the allowed email
-- `src/`: the Expo app, with sign-in and a placeholder home screen
+- `supabase/`: tables, privacy rules, recording storage, and a server that starts reps, takes recordings and transcribes them, for the allowed email only
+- `src/`: the Expo app, with sign-in, the recorder, a queue that keeps recordings until they are processed, and a placeholder home screen
 
-Not built yet: recording, uploads, transcription, reps, and the rest of the screens.
+Not built yet: the coach's endpoints and the screens that use the recorder.
 
 ## Checks
 
@@ -18,8 +18,10 @@ npm test
 npm run typecheck
 npx supabase start                                             # needs Docker
 cp supabase/functions/.env.example supabase/functions/.env     # before the first start
-npm run test:integration                                       # local Supabase only
+npm run test:integration                                       # local Supabase only, never calls Deepgram
 ```
+
+Restart Supabase after adding a file to `core/` that the server imports.
 
 `npm run scenarios` rewrites the scenario review document.
 
@@ -33,11 +35,12 @@ npm run test:integration                                       # local Supabase 
    npx supabase login
    npx supabase link --project-ref YOUR_REF
    npx supabase db push
-   npx supabase secrets set ALLOWED_EMAIL=you@example.com
+   npx supabase secrets set ALLOWED_EMAIL=you@example.com DEEPGRAM_MODEL=nova-3
    npx supabase functions deploy api
    ```
 
-4. Copy `.env.example` to `.env` and fill in the project URL and publishable key.
+4. In the project's Edge Function secrets page, add `DEEPGRAM_API_KEY`.
+5. Copy `.env.example` to `.env` and fill in the project URL and publishable key.
 
 ## Run on the phone
 
