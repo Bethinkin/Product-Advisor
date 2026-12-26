@@ -1,0 +1,391 @@
+{
+ "metadata": {
+  "duration": 22.685875,
+  "channels": 1
+ },
+ "results": {
+  "channels": [
+   {
+    "alternatives": [
+     {
+      "transcript": "Um, the road map slipped by, um, three weeks. Um, we found a problem in testing, and, um, I think we should cut scope. Uh, the new date is March fourteenth. Um, legal has signed off, and, um, sales is, um, already telling customers. So I, um, I need a decision, um, today.",
+      "confidence": 1.0,
+      "words": [
+       {
+        "word": "um",
+        "start": 0.71999997,
+        "end": 1.12,
+        "confidence": 0.79996747,
+        "punctuated_word": "Um,"
+       },
+       {
+        "word": "the",
+        "start": 1.12,
+        "end": 1.4399999,
+        "confidence": 0.99902344,
+        "punctuated_word": "the"
+       },
+       {
+        "word": "road",
+        "start": 1.4399999,
+        "end": 1.68,
+        "confidence": 0.99316406,
+        "punctuated_word": "road"
+       },
+       {
+        "word": "map",
+        "start": 1.68,
+        "end": 1.92,
+        "confidence": 1.0,
+        "punctuated_word": "map"
+       },
+       {
+        "word": "slipped",
+        "start": 1.92,
+        "end": 2.32,
+        "confidence": 0.9941406,
+        "punctuated_word": "slipped"
+       },
+       {
+        "word": "by",
+        "start": 2.32,
+        "end": 2.8799999,
+        "confidence": 1.0,
+        "punctuated_word": "by,"
+       },
+       {
+        "word": "um",
+        "start": 2.96,
+        "end": 3.28,
+        "confidence": 1.0,
+        "punctuated_word": "um,"
+       },
+       {
+        "word": "three",
+        "start": 3.28,
+        "end": 3.6,
+        "confidence": 1.0,
+        "punctuated_word": "three"
+       },
+       {
+        "word": "weeks",
+        "start": 3.6,
+        "end": 4.24,
+        "confidence": 1.0,
+        "punctuated_word": "weeks."
+       },
+       {
+        "word": "um",
+        "start": 4.4,
+        "end": 4.64,
+        "confidence": 0.9995117,
+        "punctuated_word": "Um,"
+       },
+       {
+        "word": "we",
+        "start": 4.64,
+        "end": 4.96,
+        "confidence": 1.0,
+        "punctuated_word": "we"
+       },
+       {
+        "word": "found",
+        "start": 4.96,
+        "end": 5.2799997,
+        "confidence": 1.0,
+        "punctuated_word": "found"
+       },
+       {
+        "word": "a",
+        "start": 5.2799997,
+        "end": 5.44,
+        "confidence": 1.0,
+        "punctuated_word": "a"
+       },
+       {
+        "word": "problem",
+        "start": 5.44,
+        "end": 5.7599998,
+        "confidence": 1.0,
+        "punctuated_word": "problem"
+       },
+       {
+        "word": "in",
+        "start": 5.7599998,
+        "end": 6.08,
+        "confidence": 1.0,
+        "punctuated_word": "in"
+       },
+       {
+        "word": "testing",
+        "start": 6.08,
+        "end": 6.64,
+        "confidence": 0.99658203,
+        "punctuated_word": "testing,"
+       },
+       {
+        "word": "and",
+        "start": 6.64,
+        "end": 6.8799996,
+        "confidence": 0.9995117,
+        "punctuated_word": "and,"
+       },
+       {
+        "word": "um",
+        "start": 6.8799996,
+        "end": 7.04,
+        "confidence": 1.0,
+        "punctuated_word": "um,"
+       },
+       {
+        "word": "i",
+        "start": 7.04,
+        "end": 7.2799997,
+        "confidence": 1.0,
+        "punctuated_word": "I"
+       },
+       {
+        "word": "think",
+        "start": 7.2799997,
+        "end": 7.52,
+        "confidence": 1.0,
+        "punctuated_word": "think"
+       },
+       {
+        "word": "we",
+        "start": 7.52,
+        "end": 7.7599998,
+        "confidence": 1.0,
+        "punctuated_word": "we"
+       },
+       {
+        "word": "should",
+        "start": 7.7599998,
+        "end": 8.08,
+        "confidence": 1.0,
+        "punctuated_word": "should"
+       },
+       {
+        "word": "cut",
+        "start": 8.08,
+        "end": 8.4,
+        "confidence": 1.0,
+        "punctuated_word": "cut"
+       },
+       {
+        "word": "scope",
+        "start": 8.4,
+        "end": 9.04,
+        "confidence": 1.0,
+        "punctuated_word": "scope."
+       },
+       {
+        "word": "uh",
+        "start": 9.28,
+        "end": 9.5199995,
+        "confidence": 0.9995117,
+        "punctuated_word": "Uh,"
+       },
+       {
+        "word": "the",
+        "start": 9.5199995,
+        "end": 9.76,
+        "confidence": 1.0,
+        "punctuated_word": "the"
+       },
+       {
+        "word": "new",
+        "start": 9.76,
+        "end": 10.0,
+        "confidence": 1.0,
+        "punctuated_word": "new"
+       },
+       {
+        "word": "date",
+        "start": 10.0,
+        "end": 10.32,
+        "confidence": 1.0,
+        "punctuated_word": "date"
+       },
+       {
+        "word": "is",
+        "start": 10.32,
+        "end": 10.639999,
+        "confidence": 1.0,
+        "punctuated_word": "is"
+       },
+       {
+        "word": "march",
+        "start": 10.639999,
+        "end": 11.04,
+        "confidence": 1.0,
+        "punctuated_word": "March"
+       },
+       {
+        "word": "fourteenth",
+        "start": 11.04,
+        "end": 11.759999,
+        "confidence": 0.9785156,
+        "punctuated_word": "fourteenth."
+       },
+       {
+        "word": "um",
+        "start": 12.0,
+        "end": 12.4,
+        "confidence": 0.9453125,
+        "punctuated_word": "Um,"
+       },
+       {
+        "word": "legal",
+        "start": 12.4,
+        "end": 12.96,
+        "confidence": 0.9375,
+        "punctuated_word": "legal"
+       },
+       {
+        "word": "has",
+        "start": 13.580875,
+        "end": 13.900875,
+        "confidence": 1.0,
+        "punctuated_word": "has"
+       },
+       {
+        "word": "signed",
+        "start": 13.900875,
+        "end": 14.140876,
+        "confidence": 1.0,
+        "punctuated_word": "signed"
+       },
+       {
+        "word": "off",
+        "start": 14.140876,
+        "end": 14.620875,
+        "confidence": 0.9641113,
+        "punctuated_word": "off,"
+       },
+       {
+        "word": "and",
+        "start": 14.620875,
+        "end": 14.860875,
+        "confidence": 0.99609375,
+        "punctuated_word": "and,"
+       },
+       {
+        "word": "um",
+        "start": 14.860875,
+        "end": 15.420876,
+        "confidence": 0.99853516,
+        "punctuated_word": "um,"
+       },
+       {
+        "word": "sales",
+        "start": 15.820875,
+        "end": 16.380875,
+        "confidence": 0.8364258,
+        "punctuated_word": "sales"
+       },
+       {
+        "word": "is",
+        "start": 16.460875,
+        "end": 16.860876,
+        "confidence": 0.88916016,
+        "punctuated_word": "is,"
+       },
+       {
+        "word": "um",
+        "start": 16.860876,
+        "end": 17.020876,
+        "confidence": 0.8520508,
+        "punctuated_word": "um,"
+       },
+       {
+        "word": "already",
+        "start": 17.020876,
+        "end": 17.500875,
+        "confidence": 1.0,
+        "punctuated_word": "already"
+       },
+       {
+        "word": "telling",
+        "start": 17.500875,
+        "end": 17.820875,
+        "confidence": 1.0,
+        "punctuated_word": "telling"
+       },
+       {
+        "word": "customers",
+        "start": 17.820875,
+        "end": 18.460876,
+        "confidence": 0.91381836,
+        "punctuated_word": "customers."
+       },
+       {
+        "word": "so",
+        "start": 18.460876,
+        "end": 18.780876,
+        "confidence": 0.99902344,
+        "punctuated_word": "So"
+       },
+       {
+        "word": "i",
+        "start": 18.780876,
+        "end": 19.340876,
+        "confidence": 0.9580078,
+        "punctuated_word": "I,"
+       },
+       {
+        "word": "um",
+        "start": 19.340876,
+        "end": 19.820875,
+        "confidence": 1.0,
+        "punctuated_word": "um,"
+       },
+       {
+        "word": "i",
+        "start": 19.820875,
+        "end": 20.380875,
+        "confidence": 0.99902344,
+        "punctuated_word": "I"
+       },
+       {
+        "word": "need",
+        "start": 20.380875,
+        "end": 20.620876,
+        "confidence": 0.98291016,
+        "punctuated_word": "need"
+       },
+       {
+        "word": "a",
+        "start": 20.620876,
+        "end": 20.780876,
+        "confidence": 1.0,
+        "punctuated_word": "a"
+       },
+       {
+        "word": "decision",
+        "start": 20.780876,
+        "end": 21.340876,
+        "confidence": 0.9975586,
+        "punctuated_word": "decision,"
+       },
+       {
+        "word": "um",
+        "start": 21.340876,
+        "end": 21.420876,
+        "confidence": 1.0,
+        "punctuated_word": "um,"
+       },
+       {
+        "word": "today",
+        "start": 21.420876,
+        "end": 21.820875,
+        "confidence": 1.0,
+        "punctuated_word": "today."
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

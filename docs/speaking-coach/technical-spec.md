@@ -133,7 +133,7 @@ All require a session except the purge job. All return `{ error: { code, message
 
 ## Transcription
 
-Request to Deepgram's pre-recorded endpoint with `filler_words=true`, `mip_opt_out=true`, `smart_format=false`, `punctuate=true`, `language=en`, and `model` from `DEEPGRAM_MODEL`. Timeout 30 seconds. One automatic retry on a network error or 5xx. [MEA-01, MEA-02, PRV-02]
+Request to Deepgram's pre-recorded endpoint with `filler_words=true`, `mip_opt_out=true`, `smart_format=false`, `punctuate=true`, `language=en`, and `model` from `DEEPGRAM_MODEL` (`nova-3`, chosen in the phone test). Timeout 30 seconds. One automatic retry on a network error or 5xx. [MEA-01, MEA-02, PRV-02]
 
 Deepgram's docs say opted-out audio is kept only as long as needed to process it: <https://developers.deepgram.com/docs/the-deepgram-model-improvement-partnership-program>
 

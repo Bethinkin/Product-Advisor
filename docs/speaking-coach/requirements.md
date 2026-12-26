@@ -170,8 +170,8 @@ The 30% targets are starting guesses. Reset them once the first 5 reps show the 
 |---|---|---|---|
 | OPN-01 | Answered: iPhone 17 Pro Max, iOS 27.4. All Phone checks run on this device. | User | Done |
 | OPN-02 | Does the opt-out change the Deepgram rate? Community posts say it does. | User, from their account | Task 1 |
-| OPN-03 | Which Deepgram model keeps fillers? Published pages conflict. | Task 1 result | Task 4 |
-| OPN-06 | Which SDK does the App Store version of Expo Go support? The test app uses 58. | Task 1 result | Task 2 |
+| OPN-03 | Answered: `nova-3` kept 10 of 10 fillers, `nova-2` kept 9. | Phone test | Done |
+| OPN-06 | Answered: Expo Go runs SDK 58. | Phone test | Done |
 | OPN-07 | How will the app stay on the phone? Free: install with Xcode and repeat about every 7 days. Paid: Apple's developer program. | User | After Task 9 |
 | OPN-04 | Free or paid Supabase plan? Free projects can pause after about a week of low use. | User | Task 2 |
 

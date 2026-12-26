@@ -52,9 +52,9 @@
 
 | Task | State |
 |---|---|
-| 1 | Test app built in `spike/phone-test`. Waiting for a run on the phone. |
+| 1 | Done. The phone test passed: `docs/speaking-coach/phone-test-results.md`. OPN-02 is still open. |
 | 3, 7A, 11A | Built and tested. The coach has not yet been run against Claude; Task 8 does that. |
-| All others | Wait for the phone test |
+| All others | Ready to start, Task 2 first |
 
 ---
 
@@ -62,10 +62,10 @@
 
 **Requirements:** REC-05, REC-09, MEA-02, NFR-07. Settles OPN-02, OPN-03, OPN-06.
 
-**Files:** Exists: `spike/phone-test/` at the repository root. Create: `docs/speaking-coach/phone-test-results.md`
+**Files:** Deleted: `spike/phone-test/`. Created: `docs/speaking-coach/phone-test-results.md`
 
 - [x] **Step 1: Build the test app.** It records, plays back, shares the file and handles interruptions.
-- [ ] **Step 2: User runs it in Expo Go.**
+- [x] **Step 2: User runs it in Expo Go.**
 
 | Check | Pass |
 |---|---|
@@ -74,8 +74,8 @@
 | Lock the screen at 20 seconds | Audio up to the lock survives |
 | Read the script with 6 "um"s and 4 "uh"s | At least 8 of 10 appear in one model's transcript |
 
-- [ ] **Step 3: Compare transcripts.** Send the script recording to `nova-3` and `nova-2` with the options in the technical spec. Set `DEEPGRAM_MODEL` to the one that keeps more fillers. If neither reaches 8 of 10, stop and bring options to the user. A recording failure also stops the project.
-- [ ] **Step 4: Record results, delete `spike/`, commit.**
+- [x] **Step 3: Compare transcripts.** Send the script recording to `nova-3` and `nova-2` with the options in the technical spec. Set `DEEPGRAM_MODEL` to the one that keeps more fillers. If neither reaches 8 of 10, stop and bring options to the user. A recording failure also stops the project.
+- [x] **Step 4: Record results, delete `spike/`, commit.**
 
 ---
 
@@ -198,7 +198,7 @@ expect(m.wordsPerMinute).toBeCloseTo(114);
   - `queue lists the same recording after a restart`
   - `queue.remove deletes the audio file`
 - [ ] **Step 2: Run** `npx jest tests/app/record`. Expected: FAIL.
-- [ ] **Step 3: Implement,** using what worked in `spike/phone-test/App.tsx`. Switch the audio mode back to playback after stopping, or the iPhone uses the quiet earpiece. After an interruption, show "Use this" and "Record again." Announce start and stop to VoiceOver.
+- [ ] **Step 3: Implement,** using what worked in the phone test (`git show 7202870:spike/phone-test/App.tsx`). Switch the audio mode back to playback after stopping, or the iPhone uses the quiet earpiece. After an interruption, show "Use this" and "Record again." Announce start and stop to VoiceOver.
 - [ ] **Step 4: Run** again. Expected: PASS.
 - [ ] **Step 5: Commit** `feat: add recorder that survives interruptions`
 
