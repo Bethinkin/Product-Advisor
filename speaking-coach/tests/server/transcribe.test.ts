@@ -66,3 +66,20 @@ test("error message contains no transcript text or key", async () => {
     expect(`${error.message}${JSON.stringify(error)}`).not.toMatch(/private words|secret-key/);
   }
 });
+
+test("audio Deepgram can't read is a failure, not silence", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const fetchFn = vi.fn(async () => new Response('{"metadata":{"duration":0,"channels":0},"results":{"channels":[]}}'));
+  await expect(transcribe(audio, "audio/mp4", fetchFn)).rejects.toMatchObject({ code: "transcription_failed" });
+});
+
+test("when no words are found, the log gets sizes only", async () => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  log.mockClear();
+  const silence = { metadata: { duration: 8, channels: 1 }, results: { channels: [{ alternatives: [{ transcript: "", words: [] }] }] } };
+  await transcribe(audio, "audio/mp4", reply(JSON.stringify(silence)));
+  expect(log.mock.calls).toEqual([["No words found:", { bytes: 3, seconds: 8, channels: 1 }]]);
+  log.mockClear();
+  await transcribe(audio, "audio/mp4", reply(fixture));
+  expect(log).not.toHaveBeenCalled();
+});

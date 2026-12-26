@@ -29,7 +29,7 @@ export async function transcribe(
       const response = await fetchFn(url, {
         method: "POST", headers, body: audio, signal: AbortSignal.timeout(TIMEOUT_MS),
       });
-      if (response.ok) return toTranscript(await response.json());
+      if (response.ok) return toTranscript(await response.json(), audio.byteLength);
       if (response.status < 500) break;
     } catch {
       // A lost connection, a timeout or an unreadable reply. Try once more.
@@ -39,8 +39,15 @@ export async function transcribe(
 }
 
 // deno-lint-ignore no-explicit-any
-function toTranscript(body: any): Transcript {
-  const best = body.results.channels[0]?.alternatives[0];
+function toTranscript(body: any, bytes: number): Transcript {
+  const { channels } = body.results;
+  const best = channels[0]?.alternatives[0];
+  if (!best?.words?.length) {
+    // Sizes only, never words.
+    console.error("No words found:", { bytes, seconds: body.metadata?.duration, channels: body.metadata?.channels });
+  }
+  // Deepgram accepts a file it can't read and reports no channels. Silence still has one.
+  if (channels.length === 0) throw new Error("unreadable audio");
   return {
     text: best?.transcript ?? "",
     words: (best?.words ?? []).map((w: DeepgramWord) => ({
