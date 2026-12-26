@@ -3,7 +3,7 @@ import { renderRouter } from "expo-router/testing-library";
 import { StyleSheet } from "react-native";
 import { queue } from "../../src/record/queue";
 import { disk, phone } from "./record/fake-files";
-import { mic, resetMic } from "./record/fake-mic";
+import { mic, resetMic, speaker } from "./record/fake-mic";
 
 jest.mock("expo-audio", () => jest.requireActual("./record/fake-mic").audio);
 jest.mock("expo-keep-awake", () => jest.requireActual("./record/fake-mic").keepAwake);
@@ -22,7 +22,9 @@ jest.mock("../../src/supabase", () => ({
   },
 }));
 
-const measurements = { durationMs: 26_000, hedgeCount: 13, fillerCount: 1, longPauseCount: 2 };
+const measurements = { durationMs: 26_000, hedgeCount: 13, fillerCount: 1, longPauseCount: 2, timeToPointMs: 20_000 };
+const QUESTION = "Is that a yes or a maybe?";
+const said = (text: string) => ({ text, words: text.split(" ").map((t, i) => ({ text: t, startMs: i * 300, endMs: i * 300 + 200, confidence: 1 })) });
 const verdict = {
   focusHabit: "hedging", verdict: 'The CEO asked for a yes or no and got "I think yes, probably".',
   fix: "Open with yes and the ship date.", exampleOpening: "Yes, we ship by March 28.", evidenceQuotes: [],
@@ -34,6 +36,7 @@ let rep: any;
 let privacyAcceptedAt: string | null;
 let processAs: "ready" | "no_speech" | "transcription_failed";
 let coachUp: boolean;
+let recording: "answer" | "pushback" | "redo";
 let online: boolean;
 let calls: string[];
 
@@ -52,21 +55,48 @@ beforeEach(() => {
   calls = [];
   globalThis.fetch = jest.fn(async (url: string, init: { method: string; body?: string }) => {
     if (!online) throw new TypeError("Network request failed");
-    const call = `${init.method} ${url.replace("https://x.test/api", "")}`;
+    // r2 is the rep "Go again" starts. Only one rep is live at a time.
+    const call = `${init.method} ${url.replace("https://x.test/api", "").replace("/reps/r2", "/reps/r1")}`;
     const body = init.body ? JSON.parse(init.body) : {};
     calls.push(call);
-    if (call === "POST /reps") return reply(200, { repId: "r1" });
+    if (call === "POST /reps") {
+      if (!rep.assessments.verdict) return reply(200, { repId: "r1" });
+      rep = { ...rep, id: "r2", pushbackText: null, pushbackSkipped: false, turns: {}, assessments: {} };
+      return reply(200, { repId: "r2" });
+    }
     if (call === "GET /reps/r1") return reply(200, structuredClone(rep));
     if (call.endsWith("/profile")) {
       if (body.privacyAccepted) privacyAcceptedAt = "2026-01-02";
       return reply(200, { profile: { privacyAcceptedAt } });
     }
-    if (call === "POST /reps/r1/turns") return reply(200, { turnId: "t1", path: "p", uploadToken: "u" });
-    if (call === "POST /turns/t1/process") {
+    if (call === "POST /reps/r1/pushback") {
+      if (!coachUp) return fail(502, "coach_failed");
+      rep.pushbackText = QUESTION;
+      return reply(200, { text: QUESTION });
+    }
+    if (call === "POST /turns/t-pushback/froze") {
+      if (body.froze) Object.assign(rep.turns.pushback, { status: "ready", froze: true });
+      else rep.turns.pushback.status = "pending_upload";
+      return reply(200, { status: rep.turns.pushback.status });
+    }
+    if (call === "POST /reps/r1/redo-assessment") {
+      if (!coachUp) return fail(502, "coach_failed");
+      rep.assessments.redo = { fixLanded: "yes", summary: 'You opened with "Yes, we ship by March 28." One hedge was left.', evidenceQuote: "Yes, we ship by March 28.", mainPointQuote: null };
+      return reply(200, {});
+    }
+    if (call.endsWith("/audio")) return reply(200, { url: `https://audio/${call.split("/")[2]}` });
+    if (call === "POST /reps/r1/turns") recording = body.kind;
+    if (call === "POST /reps/r1/turns") return reply(200, { turnId: `t-${recording}`, path: "p", uploadToken: "u" });
+    if (call === `POST /turns/t-${recording}/process`) {
       if (!mockServer.storageUp) return fail(409, "wrong_step");
       if (processAs === "transcription_failed") return fail(502, processAs);
+      const turn = { id: `t-${recording}`, kind: recording, froze: false, status: processAs, transcript: said("Yes, I think we ship by March 28."), measurements };
+      if (recording === "pushback" && processAs === "no_speech") {
+        rep.turns.pushback = turn;
+        return reply(200, { status: "no_speech", transcript: null, measurements: null });
+      }
       if (processAs === "no_speech") return fail(422, processAs);
-      rep.turns.answer = { id: "t1", kind: "answer", status: "ready", measurements };
+      rep.turns[recording] = recording === "redo" ? { ...turn, measurements: { ...measurements, hedgeCount: 1 } } : turn;
       return reply(200, { status: "ready", transcript: null, measurements });
     }
     if (call === "PATCH /reps/r1") {
@@ -263,4 +293,180 @@ test("Swap question shows a different one", async () => {
   const before = screen.getByRole("header").props.children;
   await press("Swap question");
   expect(screen.getByRole("header").props.children).not.toBe(before);
+});
+
+/** A rep whose answer is processed, waiting at the pushback. */
+function answered() {
+  rep.turns.answer = { id: "t-answer", kind: "answer", status: "ready", transcript: said("Um, maybe we ship"), measurements };
+}
+/** A rep with a verdict, waiting for the second attempt. */
+function judged() {
+  answered();
+  rep.pushbackSkipped = true;
+  rep.assessments.verdict = verdict;
+}
+
+test("the question stays hidden until tapped, then recording starts after 3 seconds", async () => {
+  answered();
+  await open("/rep/r1");
+  expect(screen.queryByText(QUESTION)).toBeNull();
+  checkButtons();
+  await press("Show me the question");
+  expect(screen.getByRole("header", { name: QUESTION })).toBeOnTheScreen();
+  expect(screen.getByText("3")).toBeOnTheScreen();
+  await pass(2800);
+  expect(screen.getByText("1")).toBeOnTheScreen();
+  expect(mic.log).not.toContain("record");
+  await pass(300);
+  expect(mic.log).toContain("record");
+  await pass(5000);
+  expect(screen.getByText("0:05")).toBeOnTheScreen();
+  expect(screen.getByText("Recording. One take.")).toBeOnTheScreen();
+  checkButtons();
+  disk.set("file:///take.m4a", "audio");
+  await press("Stop recording");
+  expect(calls).toContain("POST /reps/r1/verdict");
+  expect(screen.getByText(verdict.fix)).toBeOnTheScreen();
+  expect(screen.queryByRole("button", { name: /question|again$/i })).toHaveTextContent("Answer it again");
+});
+
+test("a denied microphone never shows the question", async () => {
+  answered();
+  mic.granted = false;
+  await open("/rep/r1");
+  await press("Show me the question");
+  expect(screen.getByText("Your microphone is off for this app.")).toBeOnTheScreen();
+  expect(screen.queryByText(QUESTION)).toBeNull();
+  checkButtons();
+  mic.granted = true;
+  await press("Try again");
+  expect(screen.getByText(QUESTION)).toBeOnTheScreen();
+});
+
+test("an interrupted pushback keeps what was said", async () => {
+  answered();
+  await open("/rep/r1");
+  await press("Show me the question");
+  await pass(3100);
+  await pass(5000);
+  mic.interrupted = true;
+  await pass(200);
+  expect(screen.getByText(/We kept the first \d seconds/)).toBeOnTheScreen();
+  checkButtons();
+  await press("Use what I have");
+  expect(screen.getByText(verdict.fix)).toBeOnTheScreen();
+});
+
+test("a failed follow-up can be retried or skipped", async () => {
+  answered();
+  coachUp = false;
+  await open("/rep/r1");
+  expect(screen.getByText("The follow-up didn’t come through.")).toBeOnTheScreen();
+  expect(screen.getByRole("button", { name: "Skip to the verdict" })).toBeOnTheScreen();
+  coachUp = true;
+  await press("Try again");
+  expect(screen.getByRole("button", { name: "Show me the question" })).toBeOnTheScreen();
+});
+
+async function saySilence() {
+  answered();
+  processAs = "no_speech";
+  await open("/rep/r1");
+  await press("Show me the question");
+  await pass(8000);
+  await press("Stop recording");
+}
+
+test("a silent pushback asks if you froze, and freezing goes to the verdict", async () => {
+  await saySilence();
+  expect(screen.getByText(/Did you freeze\?/)).toBeOnTheScreen();
+  checkButtons();
+  await press("I froze");
+  expect(rep.turns.pushback).toMatchObject({ status: "ready", froze: true });
+  expect(screen.getByText(verdict.fix)).toBeOnTheScreen();
+});
+
+test("a silent pushback whose recording failed can be answered again", async () => {
+  await saySilence();
+  await press("The recording failed, let me redo it");
+  expect(rep.turns.pushback.froze).toBe(false);
+  expect(screen.getByRole("button", { name: "Show me the question" })).toBeOnTheScreen();
+});
+
+test("reopening a silent pushback asks again", async () => {
+  answered();
+  rep.pushbackText = QUESTION;
+  rep.turns.pushback = { id: "t-pushback", kind: "pushback", status: "no_speech", froze: false };
+  await open("/rep/r1");
+  expect(screen.getByText(/Did you freeze\?/)).toBeOnTheScreen();
+});
+
+test("the second attempt shows both attempts, two players, and whether the fix landed", async () => {
+  judged();
+  await open("/rep/r1");
+  await press("Answer it again");
+  expect(screen.getByRole("header", { name: scenario.question })).toBeOnTheScreen();
+  expect(screen.getByText(verdict.fix)).toBeOnTheScreen();
+  expect(mic.log).toEqual([]);
+  await press("Record your answer");
+  await answer(17);
+
+  expect(screen.getByRole("header", { name: "The fix landed." })).toBeOnTheScreen();
+  expect(screen.getByText(/You opened with/)).toHaveTextContent("You opened with “Yes, we ship by March 28.” One hedge was left.");
+  expect(screen.getByText("First, 13 hedges")).toBeOnTheScreen();
+  expect(screen.getByText("Second, 1 hedge")).toBeOnTheScreen();
+  expect(screen.getByLabelText("Hedges: first 13, second 1. Better")).toBeOnTheScreen();
+  checkButtons();
+  await press("See transcripts");
+  expect(screen.getByText("Um, maybe we ship")).toBeOnTheScreen();
+  expect(screen.getByText("Yes, I think we ship by March 28.")).toBeOnTheScreen();
+
+  await press("Play first attempt");
+  await press("Play second attempt");
+  expect(speaker.log).toEqual(["load https://audio/t-answer", "play", "pause", "load https://audio/t-redo", "play"]);
+  await press("Done");
+  expect(screen.getByRole("button", { name: "Record your answer" })).toBeOnTheScreen();
+});
+
+test("audio that can’t load says so", async () => {
+  judged();
+  rep.turns.redo = { ...rep.turns.answer, id: "t-redo", kind: "redo" };
+  await open("/rep/r1");
+  online = false;
+  await press("Play first attempt");
+  expect(screen.getByRole("alert")).toHaveTextContent(/Can’t reach the server/);
+});
+
+test("a failed comparison can be retried", async () => {
+  judged();
+  rep.turns.redo = { ...rep.turns.answer, id: "t-redo", kind: "redo" };
+  coachUp = false;
+  await open("/rep/r1");
+  expect(screen.getByText(/couldn’t compare/)).toBeOnTheScreen();
+  coachUp = true;
+  await press("Retry");
+  expect(screen.getByText("The fix landed.")).toBeOnTheScreen();
+});
+
+test("a second attempt that is too short can be recorded again", async () => {
+  judged();
+  processAs = "no_speech";
+  await open("/rep/r1");
+  await press("Answer it again");
+  await press("Record your answer");
+  await answer(3);
+  await press("Record again");
+  await pass(1000);
+  expect(screen.getByRole("button", { name: "Stop recording" })).toBeOnTheScreen();
+});
+
+test("Go again starts a new rep with the same question", async () => {
+  judged();
+  rep.turns.redo = { ...rep.turns.answer, id: "t-redo", kind: "redo" };
+  await open("/rep/r1");
+  calls = [];
+  await press("Go again");
+  expect(calls).toContain("POST /reps");
+  expect(screen.getByText("The CEO asks you")).toBeOnTheScreen();
+  expect(screen.getByRole("button", { name: "Record your answer" })).toBeOnTheScreen();
 });

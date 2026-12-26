@@ -344,7 +344,7 @@ expect(render("Your point came at {{timeToPoint}}.", { timeToPoint: "0:41" })).t
   - `reminder about confidential details is visible while recording`
   - `every button is at least 44 points tall and has a VoiceOver label`
 - [x] **Step 2: Run** `npx jest tests/app/rep.test.tsx`. Expected: FAIL.
-- [x] **Step 3: Implement.** Order on the verdict screen: verdict, fix, example opening, Redo button, then measurements collapsed. Processing shows "Sending your answer," "Transcribing," or "Finding the weak spot." Measuring takes no visible time, so it has no step. "Answer it again" waits for Task 10, and "Rep 2 of 3" for Task 11B.
+- [x] **Step 3: Implement.** Order on the verdict screen: verdict, fix, example opening, Redo button, then measurements collapsed. Processing shows "Sending your answer," "Transcribing," or "Finding the weak spot." Measuring takes no visible time, so it has no step. "Rep 2 of 3" waits for Task 11B.
 - [x] **Step 4: Run** again. Expected: PASS.
 - [ ] **Step 5: User completes one real rep in Expo Go.** Then decide how to install the app (OPN-07). Fix blockers before Task 10.
 - [x] **Step 6: Commit** `feat: add answer and verdict screens`
@@ -357,19 +357,19 @@ Also added so a rep can start: a simple Today with a random question, Swap quest
 
 **Requirements:** PSH-02, PSH-03, PSH-04, PSH-05, PSH-06, RED-01, RED-02, RED-03.
 
-**Files:** Create: `src/components/rep/{pushback-step,froze-question,compare-step}.tsx`. Modify: `src/app/rep/[id].tsx`. Test: `tests/app/pushback-redo.test.tsx`
+**Files:** Create: `core/reps/compare.ts`, `src/components/rep/{pushback-step,froze-question,compare-step}.tsx`, `src/components/{take-problem,disclosure,quoted}.tsx`, `src/record/{use-take,use-playback}.ts`. Modify: `src/app/rep/[id].tsx`. Test: `tests/app/rep.test.tsx`, `tests/core/compare.test.ts`
 
 **Interfaces:** Consumes: `<Recorder autoStart>`, `/pushback`, `/froze`, `/redo-assessment`, `/audio`
 
-- [ ] **Step 1: Write failing screen tests**
+- [x] **Step 1: Write failing screen tests**
   - `question stays hidden until tapped, then recording starts after 3 seconds`
   - `no re-record button after a completed pushback`
   - `silent pushback asks "Did you freeze, or did the recording fail?"`, with one test for each answer
   - `redo shows both attempts, two players, and whether the fix landed`
-- [ ] **Step 2: Run.** Expected: FAIL.
-- [ ] **Step 3: Implement.** Open the microphone on the same tap that reveals the question, so the permission prompt never interrupts the countdown. On the comparison screen, mark each measurement better, worse or same with words as well as color.
-- [ ] **Step 4: Run** again. Expected: PASS.
-- [ ] **Step 5: Commit** `feat: add pushback and redo`
+- [x] **Step 2: Run.** Expected: FAIL.
+- [x] **Step 3: Implement.** Open the microphone on the same tap that reveals the question, so the permission prompt never interrupts the countdown. On the comparison screen, mark each measurement better, worse or same with words as well as color.
+- [x] **Step 4: Run** again. Expected: PASS.
+- [x] **Step 5: Commit** `feat: add pushback and redo`
 
 ---
 

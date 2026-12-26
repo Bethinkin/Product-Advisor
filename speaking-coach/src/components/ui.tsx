@@ -28,17 +28,17 @@ export function Button({ label, onPress, disabled, outline, light }: ButtonProps
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [s.button, outline && s.outline, light && { backgroundColor: color.white }, (pressed || disabled) && s.dim]}
+      style={({ pressed }) => [s.button, outline && s.outline, light && (outline ? { borderColor: color.white } : { backgroundColor: color.white }), (pressed || disabled) && s.dim]}
     >
-      <Text style={[s.buttonText, (outline || light) && { color: color.ink }]}>{label}</Text>
+      <Text style={[s.buttonText, !!outline !== !!light && { color: color.ink }]}>{label}</Text>
     </Pressable>
   );
 }
 
-export function QuietButton({ label, onPress }: { label: string; onPress(): void }) {
+export function QuietButton({ label, onPress, light }: { label: string; onPress(): void; light?: boolean }) {
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [s.quiet, pressed && s.dim]}>
-      <Text style={s.quietText}>{label}</Text>
+      <Text style={[s.quietText, light && { color: color.paleRose }]}>{label}</Text>
     </Pressable>
   );
 }

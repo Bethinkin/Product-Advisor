@@ -1,10 +1,10 @@
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { color, font } from "../theme";
 
-type Props = { label: string; caption: string; mark: "record" | "stop"; size?: number; disabled?: boolean; onPress(): void };
+type Props = { label: string; caption: string; mark?: "record" | "stop"; size?: number; disabled?: boolean; light?: boolean; onPress(): void };
 
 /** The metal crown. It only starts or stops a recording, or reveals the pushback. */
-export function Crown({ label, caption, mark, size = 116, disabled, onPress }: Props) {
+export function Crown({ label, caption, mark, size = 116, disabled, light, onPress }: Props) {
   return (
     <Pressable
       accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }}
@@ -13,9 +13,9 @@ export function Crown({ label, caption, mark, size = 116, disabled, onPress }: P
     >
       <View style={[s.face, { width: size, height: size }]}>
         <Image source={require("../../assets/dial/crown.png")} style={[StyleSheet.absoluteFill, { width: size, height: size }]} />
-        <View style={mark === "record" ? s.dot : s.square} />
+        {mark && <View style={mark === "record" ? s.dot : s.square} />}
       </View>
-      <Text style={s.caption}>{caption}</Text>
+      <Text style={[s.caption, light && { color: color.white }]}>{caption}</Text>
     </Pressable>
   );
 }

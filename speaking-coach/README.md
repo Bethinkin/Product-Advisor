@@ -6,9 +6,9 @@ Practice answers out loud, face pushback, get one blunt fix, redo. See `../docs/
 
 - `core/`: measurements, coach rules and scenarios, with no phone, network or database code
 - `supabase/`: tables, privacy rules, recording storage, and a server that runs reps, transcribes recordings and asks the coach, for the allowed email only
-- `src/`: the Expo app: sign-in, a simple Today, and a rep from recording to verdict
+- `src/`: the Expo app: sign-in, a simple Today, and a full rep: answer, pushback, verdict, second attempt
 
-Not built yet: answering the pushback, the second attempt, progress, past reps, settings, and automatic deletion of audio after 30 days.
+Not built yet: progress, past reps, settings, and automatic deletion of audio after 30 days.
 
 ## Checks
 

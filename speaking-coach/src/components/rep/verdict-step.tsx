@@ -1,44 +1,33 @@
-import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import type { Verdict } from "../../../core/coach/contract.ts";
 import type { Measurements as Values } from "../../../core/types.ts";
 import { curly } from "../../text";
 import { color, font } from "../../theme";
+import { Disclosure } from "../disclosure";
+import { Quoted } from "../quoted";
 import { Screen } from "../screen";
-import { Body, Button, Heading } from "../ui";
+import { Body, Button, Heading, QuietButton } from "../ui";
 import { Measurements } from "./measurements";
 
-type Props = { verdict: Verdict; measurements: Values | null; onDone(): void };
+type Props = { verdict: Verdict; measurements: Values | null; onRedo(): void; onDone(): void };
 
-export function VerdictStep({ verdict, measurements, onDone }: Props) {
-  const [open, setOpen] = useState(false);
+export function VerdictStep({ verdict, measurements, onRedo, onDone }: Props) {
   const habit = verdict.focusHabit;
   return (
     <Screen>
       <Text style={s.habit}>{habit[0]!.toUpperCase() + habit.slice(1)}</Text>
       <Heading style={s.verdict}>
-        {/* The speaker's own words are blue. */}
-        {curly(verdict.verdict).split(/(“[^”]*”)/).filter(Boolean).map((part, i) =>
-          part.startsWith("“") ? <Text key={i} style={{ color: color.blue }}>{part}</Text> : part,
-        )}
+        <Quoted>{verdict.verdict}</Quoted>
       </Heading>
       <Text accessibilityRole="header" style={[s.label, { marginTop: 28 }]}>Fix this</Text>
       <Body>{curly(verdict.fix)}</Body>
       <Text accessibilityRole="header" style={[s.label, { marginTop: 22 }]}>Try opening with</Text>
       <Text style={s.opening}>{curly(verdict.exampleOpening)}</Text>
-      {measurements && (
-        <>
-          <Pressable
-            accessibilityRole="button" accessibilityState={{ expanded: open }}
-            onPress={() => setOpen(!open)} style={s.toggle}
-          >
-            <Text style={s.toggleText}>{open ? "Hide measurements" : "See measurements"}</Text>
-          </Pressable>
-          {open && <Measurements values={measurements} />}
-        </>
-      )}
+      <View style={{ height: 24 }} />
+      <Button label="Answer it again" onPress={onRedo} />
+      {measurements && <Disclosure name="measurements"><Measurements values={measurements} /></Disclosure>}
       <View style={{ flex: 1, minHeight: 28 }} />
-      <Button label="Back to Today" onPress={onDone} />
+      <QuietButton label="Back to Today" onPress={onDone} />
     </Screen>
   );
 }
@@ -48,6 +37,4 @@ const s = StyleSheet.create({
   verdict: { fontSize: 35, lineHeight: 38, letterSpacing: -0.5, marginTop: 12 },
   label: { fontFamily: font.semiBold, fontSize: 17, lineHeight: 26, color: color.ink },
   opening: { fontFamily: font.narrow, fontSize: 25, lineHeight: 31, color: color.ink, marginTop: 2 },
-  toggle: { minHeight: 44, marginTop: 12, justifyContent: "center", alignSelf: "flex-start" },
-  toggleText: { fontFamily: font.regular, fontSize: 17, color: color.grey },
 });

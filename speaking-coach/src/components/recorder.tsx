@@ -1,11 +1,12 @@
-import { File } from "expo-file-system";
-import { type ReactNode, useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, Linking, StyleSheet, Text, View } from "react-native";
-import { type Recording, useRecorder } from "../record/use-recorder";
+import { type ReactNode, useEffect } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import type { Recording } from "../record/use-recorder";
+import { useTake } from "../record/use-take";
 import { color, font } from "../theme";
 import { Crown } from "./crown";
 import { Dial } from "./dial";
-import { Body, Button, Heading, QuietButton } from "./ui";
+import { CutOff, MicrophoneProblem } from "./take-problem";
+import { QuietButton } from "./ui";
 
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
@@ -18,37 +19,12 @@ type Props = {
   /** Offered only while nothing is being recorded. */
   onLeave?(): void;
 };
-type Problem = "microphone_denied" | "failed" | null;
 
 export function Recorder({ limitSeconds, autoStart, question, onRecording, onLeave }: Props) {
-  const [problem, setProblem] = useState<Problem>(null);
-  const [interrupted, setInterrupted] = useState<Recording | null>(null);
-  const starting = useRef(false);
-  const { status, elapsedMs, open, start, stop } = useRecorder({
-    limitMs: limitSeconds * 1000,
-    onEnd(recording) {
-      AccessibilityInfo.announceForAccessibility("Recording stopped");
-      if (recording.endedBy !== "interruption") onRecording(recording);
-      else if (recording.durationMs > 0) setInterrupted(recording);
-      else setProblem("failed");
-    },
-  });
-
-  async function begin() {
-    if (starting.current) return;
-    starting.current = true;
-    setProblem(null);
-    setInterrupted(null);
-    try {
-      await open();
-      start();
-      AccessibilityInfo.announceForAccessibility("Recording started");
-    } catch (e) {
-      setProblem(e instanceof Error && e.message === "microphone_denied" ? "microphone_denied" : "failed");
-    } finally {
-      starting.current = false;
-    }
-  }
+  const { problem, interrupted, recording, elapsedMs, open, start, stop } = useTake(limitSeconds, onRecording);
+  const begin = async () => {
+    if (await open()) start();
+  };
 
   useEffect(() => {
     if (autoStart) void begin();
@@ -56,47 +32,13 @@ export function Recorder({ limitSeconds, autoStart, question, onRecording, onLea
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (problem) {
-    const off = problem === "microphone_denied";
-    return (
-      <View style={s.fill}>
-        <View style={s.message}>
-          <Heading>{off ? "Your microphone is off for this app." : "Recording didn’t start."}</Heading>
-          <Body>
-            {off
-              ? "Open iPhone Settings, find this app, and turn on Microphone. Then come back here."
-              : "Something else may be using the microphone. End any call, then try again."}
-          </Body>
-        </View>
-        {off && <Button label="Open iPhone Settings" onPress={() => void Linking.openSettings()} />}
-        {off ? <QuietButton label="Try again" onPress={() => void begin()} /> : <Button label="Try again" onPress={() => void begin()} />}
-        {onLeave && <QuietButton label="Back to Today" onPress={onLeave} />}
-      </View>
-    );
-  }
-
+  if (problem) return <MicrophoneProblem problem={problem} onRetry={() => void begin()} onLeave={onLeave} />;
   if (interrupted) {
-    const seconds = Math.floor(interrupted.durationMs / 1000);
     return (
-      <View style={s.fill}>
-        <Heading>{`You were cut off. We kept the first ${seconds} ${seconds === 1 ? "second" : "seconds"}.`}</Heading>
-        <View style={s.middle}><Dial limitSeconds={limitSeconds} elapsedMs={interrupted.durationMs} /></View>
-        <View style={{ gap: 12 }}>
-          <Button label="Use what I have" onPress={() => onRecording(interrupted)} />
-          <Button
-            outline label="Record again"
-            onPress={() => {
-              const old = new File(interrupted.uri);
-              if (old.exists) old.delete();
-              void begin();
-            }}
-          />
-        </View>
-      </View>
+      <CutOff recording={interrupted} limitSeconds={limitSeconds} onUse={() => onRecording(interrupted)} onAgain={() => void begin()} />
     );
   }
 
-  const recording = status === "recording";
   const seconds = Math.floor(elapsedMs / 1000);
   const over = seconds - limitSeconds;
   return (
@@ -125,7 +67,6 @@ export function Recorder({ limitSeconds, autoStart, question, onRecording, onLea
 
 const s = StyleSheet.create({
   fill: { flex: 1 },
-  message: { flex: 1, justifyContent: "center", gap: 16 },
   middle: { flex: 1, justifyContent: "center", paddingVertical: 16 },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   clock: { fontFamily: font.narrow, fontSize: 68, lineHeight: 72, letterSpacing: -1, color: color.ink, fontVariant: ["tabular-nums"] },
