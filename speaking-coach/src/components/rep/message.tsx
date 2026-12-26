@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { Screen } from "../screen";
 import { Body, Button, Heading, QuietButton } from "../ui";
 
-type Action = { label: string; onPress(): void };
+export type Action = { label: string; onPress(): void };
 type Props = { title: string; body?: string; children?: ReactNode; action: Action; leave: Action };
 
 /** A headline, what happened, and the way forward. */

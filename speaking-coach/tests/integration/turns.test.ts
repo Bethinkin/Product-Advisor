@@ -5,6 +5,8 @@ import { admin, api, freshUser, OWNER, STRANGER } from "./helpers.ts";
 
 const deepgram = fakeDeepgram();
 let owner: { id: string; client: SupabaseClient; token: string };
+/** Every byte value, so any text conversion on the way would change it. */
+const AUDIO = Uint8Array.from({ length: 1024 }, (_, i) => i % 256);
 const NOWHERE = "00000000-0000-4000-8000-000000000000";
 
 beforeAll(async () => {
@@ -30,7 +32,7 @@ async function upload(repId: string, kind: string): Promise<{ turnId: string; pa
   const r = await call("POST", `/reps/${repId}/turns`, { kind, mimeType: "audio/mp4" });
   expect(r.status, JSON.stringify(r.body)).toBe(200);
   const { error } = await owner.client.storage
-    .from("recordings").uploadToSignedUrl(r.body.path, r.body.uploadToken, new Uint8Array([1, 2, 3]), { contentType: "audio/mp4" });
+    .from("recordings").uploadToSignedUrl(r.body.path, r.body.uploadToken, AUDIO, { contentType: "audio/mp4" });
   expect(error).toBeNull();
   return r.body;
 }
@@ -67,6 +69,11 @@ test.each([
 ])("rejects a custom question with %s", async (_, body) => {
   const r = await call("POST", "/reps", body);
   expect([r.status, code(r)]).toEqual([422, "invalid"]);
+});
+
+test("Deepgram receives exactly the bytes the app uploaded", async () => {
+  await process((await upload(await newRep(), "answer")).turnId);
+  expect(deepgram.state.audio.equals(AUDIO)).toBe(true);
 });
 
 test("a processed answer has a transcript and measurements, and moves the rep on", async () => {

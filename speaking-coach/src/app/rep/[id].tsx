@@ -12,6 +12,7 @@ import { CompareStep } from "../../components/rep/compare-step";
 import { FrozeQuestion } from "../../components/rep/froze-question";
 import { Measurements } from "../../components/rep/measurements";
 import { Message } from "../../components/rep/message";
+import { NoWords } from "../../components/rep/no-words";
 import { PushbackStep } from "../../components/rep/pushback-step";
 import { VerdictStep } from "../../components/rep/verdict-step";
 import { Working } from "../../components/rep/working";
@@ -38,7 +39,7 @@ type Stage =
   | { at: "record"; kind: "answer" | "redo"; autoStart: boolean }
   | { at: "working"; steps: string[]; current: string }
   | { at: "unsent"; item: Queued; code: string }
-  | { at: "nothing_to_coach"; durationMs: number }
+  | { at: "nothing_to_coach"; item: Queued; turnId: string }
   | { at: "no_pushback" }
   | { at: "pushback"; question: string }
   | { at: "froze"; turnId: string }
@@ -143,7 +144,7 @@ function OneRep({ id, record }: { id: string; record: boolean }) {
     working(steps);
     try {
       const turn = await sendQueued(item, () => working(steps, TRANSCRIBING));
-      if (turn.status === "no_speech" && item.kind !== "pushback") setView({ at: "nothing_to_coach", durationMs: item.durationMs });
+      if (turn.status === "no_speech" && item.kind !== "pushback") setView({ at: "nothing_to_coach", item, turnId: turn.turnId });
       else await open();
     } catch (e) {
       setView({ at: "unsent", item, code: e instanceof ApiFailure ? e.code : "internal" });
@@ -249,18 +250,14 @@ function OneRep({ id, record }: { id: string; record: boolean }) {
     }
 
     case "nothing_to_coach": {
-      const seconds = Math.floor(view.durationMs / 1000);
-      const short = view.durationMs < 5000;
+      const { item, turnId } = view;
+      const again = { label: "Record again", onPress: () => void open(true) };
+      const seconds = Math.floor(item.durationMs / 1000);
+      if (item.durationMs >= 5000) return <NoWords item={item} turnId={turnId} action={again} leave={toToday} />;
       return (
         <Message
-          title={short
-            ? `That was ${seconds} ${seconds === 1 ? "second" : "seconds"}. There’s nothing to coach yet.`
-            : "We didn’t hear any words."}
-          body={short
-            ? "Give it at least 5 seconds. This one doesn’t count as a rep."
-            : "Check that nothing covers the microphone. This one doesn’t count as a rep."}
-          action={{ label: "Record again", onPress: () => void open(true) }}
-          leave={toToday}
+          title={`That was ${seconds} ${seconds === 1 ? "second" : "seconds"}. There’s nothing to coach yet.`}
+          body="Give it at least 5 seconds. This one doesn’t count as a rep." action={again} leave={toToday}
         />
       );
     }

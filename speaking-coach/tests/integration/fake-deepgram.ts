@@ -6,9 +6,11 @@ const silence = JSON.stringify({ results: { channels: [{ alternatives: [{ transc
 
 /** Stands in for Deepgram at DEEPGRAM_URL. Automated tests never call the real one. */
 export function fakeDeepgram() {
-  const state = { mode: "speech" as "speech" | "silence" | "down", calls: 0 };
+  const state = { mode: "speech" as "speech" | "silence" | "down", calls: 0, audio: Buffer.alloc(0) };
   const server = createServer((req, res) => {
-    req.resume().on("end", () => {
+    const chunks: Buffer[] = [];
+    req.on("data", (chunk) => chunks.push(chunk)).on("end", () => {
+      state.audio = Buffer.concat(chunks);
       state.calls++;
       res.statusCode = state.mode === "down" ? 400 : 200;
       res.setHeader("content-type", "application/json");

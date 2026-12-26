@@ -246,7 +246,8 @@ test("a 3-second answer says so and records again", async () => {
   expect(screen.getByRole("button", { name: "Stop recording" })).toBeOnTheScreen();
 });
 
-test("a silent answer says no words were heard", async () => {
+test("no words and no sound level from the phone", async () => {
+  mic.metering = undefined;
   processAs = "no_speech";
   await open("/rep/r1?record=1");
   await answer(12);
@@ -469,4 +470,27 @@ test("Go again starts a new rep with the same question", async () => {
   expect(calls).toContain("POST /reps");
   expect(screen.getByText("The CEO asks you")).toBeOnTheScreen();
   expect(screen.getByRole("button", { name: "Record your answer" })).toBeOnTheScreen();
+});
+
+async function noWords(level: number) {
+  processAs = "no_speech";
+  mic.metering = level;
+  await open("/rep/r1?record=1");
+  await answer(8);
+}
+
+test("no words after real sound: shows the level and plays the recording back", async () => {
+  await noWords(-31);
+  expect(screen.getByText("We heard sound, but no words.")).toBeOnTheScreen();
+  expect(screen.getByText(/loudest moment was -31 dB/)).toBeOnTheScreen();
+  checkButtons();
+  await press("Play the recording");
+  expect(speaker.log).toEqual(["load https://audio/t-answer", "play"]);
+});
+
+test("no words because the microphone was silent says so", async () => {
+  await noWords(-90);
+  expect(screen.getByText("Your phone recorded almost no sound.")).toBeOnTheScreen();
+  expect(screen.getByText(/AirPods/)).toBeOnTheScreen();
+  expect(screen.getByText(/loudest moment was -90 dB/)).toBeOnTheScreen();
 });
