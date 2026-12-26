@@ -5,10 +5,10 @@ Practice answers out loud, face pushback, get one blunt fix, redo. See `../docs/
 **Built so far**
 
 - `core/`: measurements, coach rules and scenarios, with no phone, network or database code
-- `supabase/`: tables, privacy rules, recording storage, and a server that starts reps, takes recordings and transcribes them, for the allowed email only
-- `src/`: the Expo app, with sign-in, the recorder, a queue that keeps recordings until they are processed, and a placeholder home screen
+- `supabase/`: tables, privacy rules, recording storage, and a server that runs reps, transcribes recordings and asks the coach, for the allowed email only
+- `src/`: the Expo app: sign-in, a simple Today, and a rep from recording to verdict
 
-Not built yet: the coach's endpoints and the screens that use the recorder.
+Not built yet: answering the pushback, the second attempt, progress, past reps, settings, and automatic deletion of audio after 30 days.
 
 ## Checks
 
@@ -18,7 +18,7 @@ npm test
 npm run typecheck
 npx supabase start                                             # needs Docker
 cp supabase/functions/.env.example supabase/functions/.env     # before the first start
-npm run test:integration                                       # local Supabase only, never calls Deepgram
+npm run test:integration                                       # local Supabase only, never calls Deepgram or Claude
 ```
 
 Restart Supabase after adding a file to `core/` that the server imports.
@@ -35,11 +35,11 @@ Restart Supabase after adding a file to `core/` that the server imports.
    npx supabase login
    npx supabase link --project-ref YOUR_REF
    npx supabase db push
-   npx supabase secrets set ALLOWED_EMAIL=you@example.com DEEPGRAM_MODEL=nova-3
+   npx supabase secrets set ALLOWED_EMAIL=you@example.com DEEPGRAM_MODEL=nova-3 COACH_MODEL=THE_MODEL
    npx supabase functions deploy api
    ```
 
-4. In the project's Edge Function secrets page, add `DEEPGRAM_API_KEY`.
+4. In the project's Edge Function secrets page, add `DEEPGRAM_API_KEY` and `ANTHROPIC_API_KEY`.
 5. Copy `.env.example` to `.env` and fill in the project URL and publishable key.
 
 ## Run on the phone

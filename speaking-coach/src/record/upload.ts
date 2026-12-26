@@ -15,15 +15,15 @@ export function uploadTurn(repId: string, kind: TurnKind, recording: Recording):
 }
 
 /** Sends one waiting recording. Calling it again while it is sending returns the same result. */
-export function sendQueued(item: Queued): Promise<UploadedTurn> {
+export function sendQueued(item: Queued, onUploaded?: () => void): Promise<UploadedTurn> {
   const key = `${item.repId}.${item.kind}`;
-  const current = sending.get(key) ?? send(item).finally(() => sending.delete(key));
+  const current = sending.get(key) ?? send(item, onUploaded).finally(() => sending.delete(key));
   sending.set(key, current);
   return current;
 }
 
-async function send(item: Queued): Promise<UploadedTurn> {
-  const result = (item.turnId && (await processTurn(item, item.turnId))) || (await uploadAndProcess(item));
+async function send(item: Queued, onUploaded?: () => void): Promise<UploadedTurn> {
+  const result = (item.turnId && (await processTurn(item, item.turnId))) || (await uploadAndProcess(item, onUploaded));
   queue.remove(item.repId, item.kind);
   return result;
 }
@@ -41,7 +41,7 @@ async function processTurn(item: Queued, turnId: string): Promise<UploadedTurn |
   }
 }
 
-async function uploadAndProcess(item: Queued): Promise<UploadedTurn> {
+async function uploadAndProcess(item: Queued, onUploaded?: () => void): Promise<UploadedTurn> {
   const mimeType = "audio/mp4";
   const { turnId, path, uploadToken } = await api<{ turnId: string; path: string; uploadToken: string }>(
     "POST", `/reps/${item.repId}/turns`, { kind: item.kind, mimeType },
@@ -50,6 +50,7 @@ async function uploadAndProcess(item: Queued): Promise<UploadedTurn> {
   const { error } = await supabase.storage
     .from("recordings").uploadToSignedUrl(path, uploadToken, await queue.audio(item), { contentType: mimeType });
   if (error) throw offline();
+  onUploaded?.();
   const result = await processTurn(item, turnId);
   if (!result) throw offline();
   return result;

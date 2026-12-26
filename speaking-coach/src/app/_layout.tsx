@@ -37,6 +37,8 @@ export default function Layout() {
       <Stack screenOptions={{ headerShown: false, animation: "fade" }}>
         <Stack.Protected guard={!!session}>
           <Stack.Screen name="index" />
+          {/* A back swipe would throw away a recording. */}
+          <Stack.Screen name="rep/[id]" options={{ gestureEnabled: false }} />
         </Stack.Protected>
         <Stack.Protected guard={!session}>
           <Stack.Screen name="login" />

@@ -1,17 +1,26 @@
 import { File } from "expo-file-system";
-import { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, Image, Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { AccessibilityInfo, Linking, StyleSheet, Text, View } from "react-native";
 import { type Recording, useRecorder } from "../record/use-recorder";
 import { color, font } from "../theme";
+import { Crown } from "./crown";
 import { Dial } from "./dial";
 import { Body, Button, Heading, QuietButton } from "./ui";
 
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
-type Props = { limitSeconds: number; autoStart?: boolean; onRecording(r: Recording): void };
+type Props = {
+  limitSeconds: number;
+  autoStart?: boolean;
+  /** Hidden while a problem message takes its place. */
+  question?: ReactNode;
+  onRecording(r: Recording): void;
+  /** Offered only while nothing is being recorded. */
+  onLeave?(): void;
+};
 type Problem = "microphone_denied" | "failed" | null;
 
-export function Recorder({ limitSeconds, autoStart, onRecording }: Props) {
+export function Recorder({ limitSeconds, autoStart, question, onRecording, onLeave }: Props) {
   const [problem, setProblem] = useState<Problem>(null);
   const [interrupted, setInterrupted] = useState<Recording | null>(null);
   const starting = useRef(false);
@@ -61,6 +70,7 @@ export function Recorder({ limitSeconds, autoStart, onRecording }: Props) {
         </View>
         {off && <Button label="Open iPhone Settings" onPress={() => void Linking.openSettings()} />}
         {off ? <QuietButton label="Try again" onPress={() => void begin()} /> : <Button label="Try again" onPress={() => void begin()} />}
+        {onLeave && <QuietButton label="Back to Today" onPress={onLeave} />}
       </View>
     );
   }
@@ -91,6 +101,7 @@ export function Recorder({ limitSeconds, autoStart, onRecording }: Props) {
   const over = seconds - limitSeconds;
   return (
     <View style={s.fill}>
+      {question}
       <View style={s.middle}><Dial limitSeconds={limitSeconds} elapsedMs={recording ? elapsedMs : 0} /></View>
       <View style={s.row}>
         <View style={{ flexShrink: 1 }}>
@@ -99,23 +110,19 @@ export function Recorder({ limitSeconds, autoStart, onRecording }: Props) {
             {recording && over > 0 ? `${clock(over)} over` : `of ${clock(limitSeconds)}`}
           </Text>
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={recording ? "Stop recording" : "Record your answer"}
+        <Crown
+          label={recording ? "Stop recording" : "Record your answer"}
+          caption={recording ? "Stop" : "Record"}
+          mark={recording ? "stop" : "record"}
           onPress={() => void (recording ? stop() : begin())}
-          style={({ pressed }) => [s.crown, pressed && { transform: [{ scale: 0.97 }] }]}
-        >
-          <Image source={require("../../assets/dial/crown.png")} style={s.crownImage} />
-          <View style={recording ? s.square : s.dot} />
-          <Text style={s.crownLabel}>{recording ? "Stop" : "Record"}</Text>
-        </Pressable>
+        />
       </View>
       <Text style={s.reminder}>Leave out names, figures and anything confidential.</Text>
+      {onLeave && !recording && <QuietButton label="Back to Today" onPress={onLeave} />}
     </View>
   );
 }
 
-const CROWN = 116;
 const s = StyleSheet.create({
   fill: { flex: 1 },
   message: { flex: 1, justifyContent: "center", gap: 16 },
@@ -123,10 +130,5 @@ const s = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   clock: { fontFamily: font.narrow, fontSize: 68, lineHeight: 72, letterSpacing: -1, color: color.ink, fontVariant: ["tabular-nums"] },
   limit: { fontFamily: font.regular, fontSize: 17, color: color.grey },
-  crown: { alignItems: "center", gap: 6 },
-  crownImage: { width: CROWN, height: CROWN },
-  dot: { position: "absolute", top: CROWN / 2 - 11, width: 22, height: 22, borderRadius: 11, backgroundColor: color.red },
-  square: { position: "absolute", top: CROWN / 2 - 12, width: 24, height: 24, borderRadius: 4, backgroundColor: color.ink },
-  crownLabel: { fontFamily: font.semiBold, fontSize: 17, color: color.ink },
   reminder: { marginTop: 16, fontFamily: font.regular, fontSize: 15, lineHeight: 21, color: color.grey },
 });

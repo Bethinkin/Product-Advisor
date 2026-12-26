@@ -83,5 +83,8 @@ export function useRecorder({ limitMs, onEnd }: { limitMs: number; onEnd(r: Reco
     };
   }, [status, limitMs, recorder]);
 
+  // Leaving the screen lets the phone sleep again.
+  useEffect(() => () => void deactivateKeepAwake(KEEP_AWAKE).catch(() => {}), []);
+
   return { status, elapsedMs, open, start, stop: () => finish("user") };
 }

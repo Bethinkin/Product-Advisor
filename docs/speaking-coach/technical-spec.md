@@ -27,6 +27,7 @@ All tables have `user_id` and row-level security limited to that user. Times are
 | `rep` | `id`, `user_id`, `scenario_id`, `pushback_text`, `pushback_skipped`, `abandoned_at`, `created_at` |
 | `turn` | `id`, `rep_id`, `user_id`, `kind`, `audio_path`, `mime_type`, `duration_ms`, `envelope real[]`, `status`, `froze`, `transcript jsonb`, `measurements jsonb`, `audio_deleted_at`, `created_at`; unique (`rep_id`, `kind`) |
 | `assessment` | `id`, `rep_id`, `user_id`, `kind` (`verdict` or `redo`), `body jsonb`, `focus_habit`, `created_at`; unique (`rep_id`, `kind`) |
+| `coach_call` | `rep_id`, `kind` (`pushback`, `verdict` or `redo`), `user_id`, `claimed_at`; a coach call in progress |
 
 - `turn.kind`: `answer`, `pushback`, `redo`. Phase B adds kinds without changing the table.
 - `turn.status`: `pending_upload`, `uploaded`, `ready`, `no_speech`, `failed`.
@@ -111,6 +112,7 @@ All require a session except the purge job. All return `{ error: { code, message
 | Method and path | Body | Returns |
 |---|---|---|
 | `POST /api/reps` | `{ scenarioId }` or `{ question, listener, limitSeconds }` | `{ repId }` |
+| `GET /api/reps/:id` | none | The rep with its scenario, turns and assessments |
 | `PATCH /api/reps/:id` | `{ pushbackSkipped: true }` or `{ abandoned: true }` | `{ step }` |
 | `POST /api/reps/:id/turns` | `{ kind, mimeType }` | `{ turnId, path, uploadToken }` |
 | `POST /api/turns/:id/process` | `{ durationMs, envelope }` | `{ status, transcript, measurements }` |
@@ -119,7 +121,8 @@ All require a session except the purge job. All return `{ error: { code, message
 | `POST /api/reps/:id/verdict` | none | `{ verdict, measurements }` |
 | `POST /api/reps/:id/redo-assessment` | none | `{ assessment, before, after }` |
 | `GET /api/turns/:id/audio` | none | `{ url }`, valid 10 minutes |
-| `PUT /api/profile` | profile fields | `{ profile }` |
+| `GET /api/profile` | none | `{ profile }` |
+| `PUT /api/profile` | Any of `role`, `audiences`, `topics`, `hedgePhrases`, `privacyAccepted: true` | `{ profile }` |
 | `DELETE /api/data` | `{ confirm: "DELETE" }` | `{ deleted: true }` |
 | `GET /api/cron/purge-audio` | `Authorization: Bearer CRON_SECRET` | `{ purged: number }` |
 
@@ -131,7 +134,9 @@ Decisions made while building the rep endpoints:
 - A silent answer or redo returns the `no_speech` error. A silent pushback returns status `no_speech` with a 200, because the app then asks whether the user froze.
 - Processing before the upload has finished returns `wrong_step`. The app then uploads again.
 - The phone keeps each waiting recording as one audio file and one JSON file, named by rep and step, until the server has processed it. If a reply gets lost, a retry fetches the stored result and pays for no second transcript.
-- `DEEPGRAM_URL` points local tests at a stand-in. Leave it unset on the hosted project.
+- `DEEPGRAM_URL` points local tests at a stand-in. Leave it unset on the hosted project. `ANTHROPIC_BASE_URL` does the same for Claude.
+- A coach call is claimed in `coach_call` first, so a double tap or a lost connection pays once. Other requests for the same result wait for it. The server gives up after 80 seconds, and a claim older than 90 seconds can be taken over.
+- Stored verdicts have their numbers filled in. The time to the main point is saved with the turn's measurements.
 
 | Error code | Status | When |
 |---|---|---|

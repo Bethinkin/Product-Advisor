@@ -56,6 +56,8 @@
 | 3, 7A, 11A | Built and tested. The coach has not yet been run against Claude; Task 8 does that. |
 | 2 | Built and tested against a local Supabase. Not yet run on the phone or against a hosted project. |
 | 4, 5, 6 | Built and tested here. Recorder not yet run on the phone, which happens in Task 9 |
+| 7B | Built and tested here with a stand-in for Claude |
+| 9 | Built and tested here. Step 5, one real rep on the phone, waits for the hosted project and an Anthropic key |
 | All others | Ready to start |
 
 ---
@@ -288,20 +290,20 @@ expect(render("Your point came at {{timeToPoint}}.", { timeToPoint: "0:41" })).t
 
 **Requirements:** COA-05, COA-06, SET-01.
 
-**Files:** Create: `supabase/functions/api/{claude,coach-routes}.ts`. Test: `tests/server/coach.test.ts`
+**Files:** Create: `supabase/functions/api/{claude,coach-routes,profile}.ts`, `supabase/migrations/0002_coach_call.sql`. Test: `tests/integration/coach.test.ts`
 
 **Interfaces:**
 - Consumes: `runPushback`, `runVerdict`, `runRedo`, `getRep`
 - Produces: the three coach endpoints; `complete: Complete`, backed by the Anthropic SDK
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
   - `two simultaneous verdict requests store one assessment and make one Claude call`
   - `CoachError returns coach_failed with measurements`
   - `a saved profile role reaches the prompt`
-- [ ] **Step 2: Run** `npx vitest run tests/server/coach.test.ts`. Expected: FAIL.
-- [ ] **Step 3: Implement.** Use the SDK's structured output, after checking current docs. To prevent duplicate calls, insert a claim row under the unique (`rep_id`, `kind`) constraint before calling Claude. A losing request waits for the result. A claim older than 60 seconds can be taken over.
-- [ ] **Step 4: Run** again. Expected: PASS.
-- [ ] **Step 5: Commit** `feat: add coach endpoints`
+- [x] **Step 2: Run** `npm run test:integration`. Expected: FAIL.
+- [x] **Step 3: Implement.** Use the SDK's structured output, after checking current docs. To prevent duplicate calls, claim the call in `coach_call` before calling Claude. A losing request waits for the result. The server gives up after 80 seconds, and a claim older than 90 can be taken over.
+- [x] **Step 4: Run** again. Expected: PASS.
+- [x] **Step 5: Commit** `feat: add coach endpoints`
 
 ---
 
@@ -327,25 +329,27 @@ expect(render("Your point came at {{timeToPoint}}.", { timeToPoint: "0:41" })).t
 
 **Requirements:** REC-08, REC-11, PRV-01, NFR-03, NFR-04, NFR-05, MEA-10, COA-06, PSH-07.
 
-**Files:** Create: `src/app/rep/[id].tsx`, `src/components/rep/{answer-step,processing,verdict-step,measurements}.tsx`, `src/components/privacy-notice.tsx`, `supabase/functions/api/profile.ts`. Test: `tests/app/rep.test.tsx`
+**Files:** Create: `src/app/rep/[id].tsx`, `src/components/rep/{message,working,pushback-offer,verdict-step,measurements}.tsx`, `src/components/crown.tsx`, `src/reps.ts`, `src/components/privacy-notice.tsx`, `supabase/functions/api/profile.ts`. Test: `tests/app/rep.test.tsx`
 
 **Interfaces:**
 - Consumes: `nextStep`, `<Recorder>`, `uploadTurn`, rep endpoints
 - Produces: `/rep/:id`, which renders the current step
 - Notes from Task 5: `<Recorder>` already shows the confidentiality reminder. Its "cut off" and "microphone off" messages replace the question, so hide the question while they show. On opening a rep, look in `queue.list()` first: a waiting recording means Retry, not a new take.
 
-- [ ] **Step 1: Write failing screen tests** with a fake recorder and a stubbed API
+- [x] **Step 1: Write failing screen tests** with a fake recorder and a stubbed API
   - `privacy notice names Deepgram and Anthropic, blocks recording until accepted, and appears once`
   - `record, skip pushback, see a verdict with one fix`
   - `upload failure shows Retry, and Retry works after a restart`
   - `coach failure shows measurements and Retry`
   - `reminder about confidential details is visible while recording`
   - `every button is at least 44 points tall and has a VoiceOver label`
-- [ ] **Step 2: Run** `npx jest tests/app/rep.test.tsx`. Expected: FAIL.
-- [ ] **Step 3: Implement.** Order on the verdict screen: verdict, fix, example opening, Redo button, then measurements collapsed. Processing shows "Transcribing," "Measuring," or "Judging."
-- [ ] **Step 4: Run** again. Expected: PASS.
+- [x] **Step 2: Run** `npx jest tests/app/rep.test.tsx`. Expected: FAIL.
+- [x] **Step 3: Implement.** Order on the verdict screen: verdict, fix, example opening, Redo button, then measurements collapsed. Processing shows "Sending your answer," "Transcribing," or "Finding the weak spot." Measuring takes no visible time, so it has no step. "Answer it again" waits for Task 10, and "Rep 2 of 3" for Task 11B.
+- [x] **Step 4: Run** again. Expected: PASS.
 - [ ] **Step 5: User completes one real rep in Expo Go.** Then decide how to install the app (OPN-07). Fix blockers before Task 10.
-- [ ] **Step 6: Commit** `feat: add answer and verdict screens`
+- [x] **Step 6: Commit** `feat: add answer and verdict screens`
+
+Also added so a rep can start: a simple Today with a random question, Swap question, and "Finish your last rep" for a waiting recording. Task 11B replaces it. The privacy notice says nothing about 30-day deletion until Task 13 builds it.
 
 ---
 

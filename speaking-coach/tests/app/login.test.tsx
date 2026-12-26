@@ -19,6 +19,7 @@ jest.mock("../../src/supabase", () => ({
     },
   },
 }));
+jest.mock("expo-file-system", () => jest.requireActual("./record/fake-files"));
 jest.mock("expo-font", () => ({ ...jest.requireActual("expo-font"), useFonts: () => [true, null] }));
 
 const signIn = supabase.auth.signInWithPassword as jest.Mock;
@@ -44,7 +45,7 @@ test("signed out, the app opens on sign-in, and signing in opens the app", async
   expect(await screen.findByText("Say it like you mean it.")).toBeOnTheScreen();
   await submit();
   expect(signIn).toHaveBeenCalledWith({ email: "me@example.test", password: "a long password" });
-  expect(await screen.findByText("You’re signed in.")).toBeOnTheScreen();
+  expect(await screen.findByRole("button", { name: "Record your answer" })).toBeOnTheScreen();
   expect(screen.queryByLabelText("Password")).toBeNull();
 });
 

@@ -14,18 +14,23 @@ export function Body(props: TextProps) {
   return <Text {...props} style={[s.body, props.style]} />;
 }
 
-type ButtonProps = { label: string; onPress(): void; disabled?: boolean; outline?: boolean };
+/** Read aloud when it appears. Empty text shows nothing. */
+export function Alert({ children }: { children: string }) {
+  return children ? <Text accessibilityRole="alert" style={s.alert}>{children}</Text> : null;
+}
 
-export function Button({ label, onPress, disabled, outline }: ButtonProps) {
+type ButtonProps = { label: string; onPress(): void; disabled?: boolean; outline?: boolean; light?: boolean };
+
+export function Button({ label, onPress, disabled, outline, light }: ButtonProps) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [s.button, outline && s.outline, (pressed || disabled) && s.dim]}
+      style={({ pressed }) => [s.button, outline && s.outline, light && { backgroundColor: color.white }, (pressed || disabled) && s.dim]}
     >
-      <Text style={[s.buttonText, outline && { color: color.ink }]}>{label}</Text>
+      <Text style={[s.buttonText, (outline || light) && { color: color.ink }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -51,6 +56,7 @@ const s = StyleSheet.create({
   title: { fontFamily: font.narrow, fontSize: 72, lineHeight: 78, letterSpacing: -1, color: color.ink },
   heading: { fontFamily: font.narrow, fontSize: 44, lineHeight: 47, letterSpacing: -0.6, color: color.ink },
   body: { fontFamily: font.regular, fontSize: 18, lineHeight: 27, color: color.ink },
+  alert: { fontFamily: font.semiBold, fontSize: 17, lineHeight: 24, color: color.red },
   button: {
     minHeight: 56, borderRadius: 28, paddingHorizontal: 24, paddingVertical: 14,
     alignItems: "center", justifyContent: "center", backgroundColor: color.ink,

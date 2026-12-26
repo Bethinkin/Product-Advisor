@@ -2,38 +2,10 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { AppState } from "react-native";
 import { Recorder } from "../../../src/components/recorder";
 import type { Recording } from "../../../src/record/use-recorder";
+import { mic, resetMic } from "./fake-mic";
 
-const mockMic = {
-  granted: true, startedAt: null as number | null, stoppedAt: 0, interrupted: false, metering: -30 as number | undefined,
-  prepared: false, log: [] as string[],
-};
-jest.mock("expo-audio", () => {
-  const recorder = {
-    uri: "file:///take.m4a",
-    prepareToRecordAsync: async () => { mockMic.prepared = true; mockMic.startedAt = null; },
-    record: () => {
-      if (!mockMic.prepared) throw new Error("not prepared");
-      mockMic.startedAt = Date.now();
-      mockMic.log.push("record");
-    },
-    stop: async () => { mockMic.prepared = false; mockMic.startedAt = null; mockMic.log.push("stop"); },
-    getStatus: () => ({
-      isRecording: mockMic.startedAt !== null && !mockMic.interrupted,
-      durationMillis: mockMic.startedAt === null ? 0 : Date.now() - mockMic.startedAt,
-      metering: mockMic.metering,
-    }),
-  };
-  return {
-    RecordingPresets: { HIGH_QUALITY: { extension: ".m4a" } },
-    useAudioRecorder: () => recorder,
-    requestRecordingPermissionsAsync: async () => ({ granted: mockMic.granted }),
-    setAudioModeAsync: async (mode: { allowsRecording: boolean }) => void mockMic.log.push(mode.allowsRecording ? "mic mode" : "speaker mode"),
-  };
-});
-jest.mock("expo-keep-awake", () => ({
-  activateKeepAwakeAsync: jest.fn(async () => void mockMic.log.push("awake")),
-  deactivateKeepAwake: jest.fn(async () => void mockMic.log.push("may sleep")),
-}));
+jest.mock("expo-audio", () => jest.requireActual("./fake-mic").audio);
+jest.mock("expo-keep-awake", () => jest.requireActual("./fake-mic").keepAwake);
 jest.mock("expo-file-system", () => jest.requireActual("./fake-files"));
 
 let appState: (state: string) => void;
@@ -42,7 +14,7 @@ let taken: Recording[];
 beforeEach(() => {
   jest.useFakeTimers();
   taken = [];
-  Object.assign(mockMic, { granted: true, startedAt: null, interrupted: false, metering: -30, prepared: false, log: [] });
+  resetMic();
   jest.spyOn(AppState, "addEventListener").mockImplementation((_, listener) => {
     appState = listener as typeof appState;
     return { remove: jest.fn() };
@@ -76,7 +48,7 @@ test("keeps the screen on while recording, and plays back through the speaker af
   await pass(1000);
   await press("Stop recording");
   await pass(0);
-  expect(mockMic.log).toEqual(["mic mode", "awake", "record", "stop", "speaker mode", "may sleep"]);
+  expect(mic.log).toEqual(["mic mode", "awake", "record", "stop", "speaker mode", "may sleep"]);
 });
 
 test('stops at limit + 30 s with endedBy "limit"', async () => {
@@ -103,9 +75,9 @@ test("app moving to background at 20 s offers the captured take", async () => {
 test("a call that stops the recorder is an interruption, and the take can be recorded again", async () => {
   await begin();
   await pass(8000);
-  mockMic.interrupted = true;
+  mic.interrupted = true;
   await pass(200);
-  mockMic.interrupted = false;
+  mic.interrupted = false;
   await press("Record again");
   await pass(5000);
   await press("Stop recording");
@@ -123,11 +95,11 @@ test('a brief "inactive" state, such as opening Control Center, does not end the
 });
 
 test("microphone off explains the fix and can try again", async () => {
-  mockMic.granted = false;
+  mic.granted = false;
   await begin();
   expect(screen.getByText("Your microphone is off for this app.")).toBeOnTheScreen();
   expect(screen.getByRole("button", { name: "Open iPhone Settings" })).toBeOnTheScreen();
-  mockMic.granted = true;
+  mic.granted = true;
   await press("Try again");
   await pass(1000);
   expect(screen.getByRole("button", { name: "Stop recording" })).toBeOnTheScreen();
@@ -142,7 +114,7 @@ test("envelope has one value per 100 ms", async () => {
 });
 
 test("envelope is null when no levels are reported", async () => {
-  mockMic.metering = undefined;
+  mic.metering = undefined;
   await begin();
   await pass(3000);
   await press("Stop recording");
